@@ -1,9 +1,11 @@
 'use server'
 
+import { requireStudio } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 
 // Returns the brand's conversation, creating one if it doesn't exist.
 export async function ensureConversation(brandId: string): Promise<string | null> {
+  await requireStudio()
   const supabase = await createClient()
   const { data: existing } = await supabase
     .from('ai_conversations')
@@ -25,6 +27,7 @@ export async function ensureConversation(brandId: string): Promise<string | null
 }
 
 export async function saveExchange(conversationId: string, userText: string, assistantText: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase.from('ai_messages').insert([
     { conversation_id: conversationId, role: 'user', content: userText },
@@ -34,6 +37,7 @@ export async function saveExchange(conversationId: string, userText: string, ass
 }
 
 export async function clearConversation(conversationId: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase.from('ai_messages').delete().eq('conversation_id', conversationId)
 }

@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { requireStudio } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 
 function slugify(s: string) {
@@ -20,6 +21,7 @@ export interface NewBrandInput {
 }
 
 export async function createBrand(input: NewBrandInput): Promise<{ id: string } | { error: string }> {
+  await requireStudio()
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('brands')

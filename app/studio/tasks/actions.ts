@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { requireStudio } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { notify } from '@/lib/notify'
 import type { TaskPriority, TaskStatus } from '@/lib/supabase/types'
@@ -22,6 +23,7 @@ export interface CreateTaskInput {
 }
 
 export async function createTask(input: CreateTaskInput): Promise<string | null> {
+  await requireStudio()
   const supabase = await createClient()
   const user = await currentUser()
 
@@ -59,6 +61,7 @@ export async function createTask(input: CreateTaskInput): Promise<string | null>
 }
 
 export async function updateTaskStatus(id: string, status: TaskStatus): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase.from('tasks').update({ status, updated_at: new Date().toISOString() }).eq('id', id)
   revalidatePath('/studio/tasks')
@@ -68,12 +71,14 @@ export async function updateTask(
   id: string,
   patch: { title?: string; description?: string | null; priority?: TaskPriority; due_date?: string | null; brand_id?: string | null },
 ): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase.from('tasks').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id)
   revalidatePath('/studio/tasks')
 }
 
 export async function setAssignees(taskId: string, userIds: string[], taskTitle: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   const user = await currentUser()
 
@@ -99,6 +104,7 @@ export async function setAssignees(taskId: string, userIds: string[], taskTitle:
 }
 
 export async function addComment(taskId: string, body: string, taskTitle: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   const user = await currentUser()
 
@@ -126,6 +132,7 @@ export async function addComment(taskId: string, body: string, taskTitle: string
 }
 
 export async function deleteTask(id: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase.from('tasks').delete().eq('id', id)
   revalidatePath('/studio/tasks')

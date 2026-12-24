@@ -2,7 +2,9 @@
 
 import { revalidatePath } from 'next/cache'
 import { randomUUID } from 'crypto'
+import { requireStudio } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { computeTotals, nextNumber, type RawItem } from '@/lib/billing'
 import { notify } from '@/lib/notify'
 
@@ -43,6 +45,7 @@ async function writeItems(quoteId: string, items: RawItem[], taxRate: number) {
 }
 
 export async function createQuote(input: QuoteInput): Promise<string | null> {
+  await requireStudio()
   const supabase = await createClient()
   const user = await currentUser()
   const number = await nextNumber('quotes', 'COT')
@@ -70,6 +73,7 @@ export async function createQuote(input: QuoteInput): Promise<string | null> {
 }
 
 export async function updateQuote(id: string, input: QuoteInput): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase
     .from('quotes')
@@ -87,6 +91,7 @@ export async function updateQuote(id: string, input: QuoteInput): Promise<void> 
 }
 
 export async function setQuoteStatus(id: string, status: 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired'): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   const patch: Record<string, unknown> = { status, updated_at: new Date().toISOString() }
   if (status === 'accepted') patch.accepted_at = new Date().toISOString()
@@ -97,6 +102,7 @@ export async function setQuoteStatus(id: string, status: 'draft' | 'sent' | 'acc
 
 // Generates (or returns) a public share token to send the quote for approval.
 export async function shareQuote(id: string): Promise<string> {
+  await requireStudio()
   const supabase = await createClient()
   const { data } = await supabase.from('quotes').select('share_token').eq('id', id).single()
   let token = (data as { share_token: string | null } | null)?.share_token
@@ -109,6 +115,7 @@ export async function shareQuote(id: string): Promise<string> {
 }
 
 export async function deleteQuote(id: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase.from('quotes').delete().eq('id', id)
   revalidatePath('/studio/quotes')
@@ -116,6 +123,7 @@ export async function deleteQuote(id: string): Promise<void> {
 
 // Converts an accepted quote into a draft invoice (copies line items + totals).
 export async function convertToInvoice(quoteId: string): Promise<string | null> {
+  await requireStudio()
   const supabase = await createClient()
   const { data: q } = await supabase.from('quotes').select('*, quote_items(*)').eq('id', quoteId).single()
   if (!q) return null
@@ -167,7 +175,8 @@ export async function convertToInvoice(quoteId: string): Promise<string | null> 
 
 // Public accept (from the share link). No auth — guarded by share_token.
 export async function acceptQuoteByToken(token: string): Promise<boolean> {
-  const supabase = await createClient()
+  if (typeof token !== 'string' || !token) return false
+  const supabase = createAdminClient()
   const { data } = await supabase.from('quotes').select('id, created_by, title').eq('share_token', token).single()
   if (!data) return false
   const quote = data as { id: string; created_by: string | null; title: string }

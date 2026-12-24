@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { requireStudio } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -20,6 +21,7 @@ export interface ClientInput {
 }
 
 export async function createClientRecord(input: ClientInput): Promise<{ id: string; slug: string } | { error: string }> {
+  await requireStudio()
   const supabase = await createClient()
   const slug = slugify(input.name)
   const { data, error } = await supabase
@@ -33,6 +35,7 @@ export async function createClientRecord(input: ClientInput): Promise<{ id: stri
 }
 
 export async function updateClientRecord(id: string, input: ClientInput): Promise<{ error: string } | null> {
+  await requireStudio()
   const supabase = await createClient()
   const { error } = await supabase
     .from('clients')
@@ -47,6 +50,7 @@ export async function updateClientRecord(id: string, input: ClientInput): Promis
 // Invite a user to the portal: creates the auth user (or reuses) and links
 // them to the client. Returns the user's email on success.
 export async function inviteClientUser(clientId: string, email: string): Promise<{ error: string } | { ok: true }> {
+  await requireStudio()
   const admin = createAdminClient()
 
   // Check if auth user already exists — use listUsers to search by email.
@@ -89,7 +93,10 @@ export async function inviteClientUser(clientId: string, email: string): Promise
 }
 
 export async function removeClientUser(clientId: string, userId: string): Promise<void> {
+  await requireStudio()
   const admin = createAdminClient()
   await admin.from('client_users').delete().eq('client_id', clientId).eq('user_id', userId)
+  // profiles.client_id also grants access to the portal.
+  await admin.from('profiles').update({ client_id: null }).eq('id', userId).eq('client_id', clientId).eq('role', 'client')
   revalidatePath(`/studio/clients/${clientId}`)
 }

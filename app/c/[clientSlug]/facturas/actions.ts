@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { getStripe } from '@/lib/stripe'
 import type { Invoice } from '@/lib/supabase/types'
 
@@ -48,7 +49,8 @@ export async function startCheckout(invoiceId: string): Promise<string | null> {
     cancel_url: `${appUrl}/pago/cancelado?inv=${invoiceId}`,
   })
 
-  await supabase
+  // Clients can only read invoices; ownership was checked above.
+  await createAdminClient()
     .from('invoices')
     .update({ stripe_invoice_id: session.id, stripe_payment_url: session.url })
     .eq('id', invoiceId)

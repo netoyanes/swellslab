@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { requireStudio } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { computeTotals, nextNumber, type RawItem } from '@/lib/billing'
 import { getStripe } from '@/lib/stripe'
@@ -37,6 +38,7 @@ async function writeItems(invoiceId: string, items: RawItem[], taxRate: number) 
 }
 
 export async function createInvoice(input: InvoiceInput): Promise<string | null> {
+  await requireStudio()
   const supabase = await createClient()
   const number = await nextNumber('invoices', 'FAC')
   const { data, error } = await supabase
@@ -62,6 +64,7 @@ export async function createInvoice(input: InvoiceInput): Promise<string | null>
 }
 
 export async function updateInvoice(id: string, input: InvoiceInput): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase
     .from('invoices')
@@ -79,6 +82,7 @@ export async function updateInvoice(id: string, input: InvoiceInput): Promise<vo
 }
 
 export async function setInvoiceStatus(id: string, status: 'draft' | 'sent' | 'paid' | 'overdue'): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   if (status === 'paid') return void (await markPaid(id, 'manual'))
   await supabase.from('invoices').update({ status, updated_at: new Date().toISOString() }).eq('id', id)
@@ -88,6 +92,7 @@ export async function setInvoiceStatus(id: string, status: 'draft' | 'sent' | 'p
 
 // Marks an invoice paid and generates a receipt + notifies client users.
 export async function markPaid(id: string, method = 'manual', paymentIntent?: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   const { data } = await supabase.from('invoices').select('*').eq('id', id).single()
   if (!data) return
@@ -127,6 +132,7 @@ export async function markPaid(id: string, method = 'manual', paymentIntent?: st
 }
 
 export async function deleteInvoice(id: string): Promise<void> {
+  await requireStudio()
   const supabase = await createClient()
   await supabase.from('invoices').delete().eq('id', id)
   revalidatePath('/studio/invoices')
@@ -135,6 +141,7 @@ export async function deleteInvoice(id: string): Promise<void> {
 // Creates a Stripe Checkout payment link for an invoice. Returns the URL,
 // or null when Stripe isn't configured (manual flow stays available).
 export async function createPaymentLink(id: string): Promise<string | null> {
+  await requireStudio()
   const stripe = getStripe()
   if (!stripe) return null
   const supabase = await createClient()

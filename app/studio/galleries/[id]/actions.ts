@@ -1,8 +1,10 @@
 'use server'
 
+import { requireStudio } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 
 export async function generateShareToken(galleryId: string): Promise<string> {
+  await requireStudio()
   const supabase = await createClient()
 
   // Check if token already exists

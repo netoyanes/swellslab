@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { MasonryGrid } from '@/components/gallery/MasonryGrid'
 import { shootMeta } from '@/lib/utils'
 import type { Gallery, Asset } from '@/lib/supabase/types'
@@ -10,7 +10,8 @@ type GalleryRow = Gallery & { assets: Asset[] }
 
 export default async function PreviewPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
-  const supabase = await createClient()
+  // Service-role read: this page is public, gated only by the unguessable token.
+  const supabase = createAdminClient()
 
   const { data } = await supabase
     .from('galleries')

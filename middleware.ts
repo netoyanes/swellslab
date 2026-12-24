@@ -62,7 +62,15 @@ export async function middleware(request: NextRequest) {
       }
     }
   } catch {
-    // On any middleware error, let the request through rather than 500
+    // If the session can't be checked, private areas stay closed.
+    const { pathname } = request.nextUrl
+    if (pathname.startsWith('/studio') || pathname.startsWith('/c/')) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.search = ''
+      url.searchParams.set('next', pathname)
+      return NextResponse.redirect(url)
+    }
     return NextResponse.next({ request })
   }
 
