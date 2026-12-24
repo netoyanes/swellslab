@@ -32,7 +32,7 @@ function Canales() {
     await accion.correr(async () => {
       const { data } = await sb().auth.getSession()
       if (!data.session) throw new Error('Tu sesión caducó. Vuelve a entrar.')
-      const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/meta-conectar`, {
+      const r = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/crm/meta-conectar`, {
         method: 'POST',
         headers: { authorization: `Bearer ${data.session.access_token}`, apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, 'content-type': 'application/json' },
         body: JSON.stringify({ cuenta: cuenta!.id }),
