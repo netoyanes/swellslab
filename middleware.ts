@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { SOLO_ROL } from '@/lib/roles'
 
 export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -48,13 +49,22 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url)
     }
 
-    if (isStudio && user) {
+    if ((isStudio || isClient) && user) {
       const { data } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', user.id)
         .single()
       const role = (data as { role?: string } | null)?.role
+      // Portal cerrado: solo entra el rol indicado, también a las páginas de cliente.
+      if (SOLO_ROL && role !== SOLO_ROL) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/login'
+        url.search = ''
+        url.searchParams.set('error', 'acceso')
+        return NextResponse.redirect(url)
+      }
+      if (!isStudio) return res
       if (!role || !['master', 'staff', 'admin'].includes(role)) {
         const url = request.nextUrl.clone()
         url.pathname = '/'
