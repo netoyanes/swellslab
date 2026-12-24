@@ -34,6 +34,54 @@ function CajaDecision({ id, texto, etiqueta, alTerminar, filas = 5 }: { id: stri
   )
 }
 
+// El campo de fecha trabaja en hora de Mazatlán (UTC-7 todo el año), igual que el resto de la vista.
+const aLocal = (iso: string) =>
+  new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Mazatlan' }).format(new Date(iso)).replace(' ', 'T')
+const aInstante = (local: string) => new Date(local + ':00-07:00').toISOString()
+
+/** Lo que ya está aprobado y con hora: se puede mover o cancelar mientras no haya salido. */
+function Programada({ pieza, alTerminar }: { pieza: J; alTerminar: () => void }) {
+  const primera = (pieza.publicaciones ?? []).find((u: J) => u.estado === 'programada')
+  const [cuando, setCuando] = useState(primera ? aLocal(primera.programada_para) : '')
+  const accion = useAccion(alTerminar)
+  if (!primera) return null
+  return (
+    <div className="mt-4 border-t border-border pt-4">
+      <label className="block text-2xs uppercase tracking-widest text-muted">
+        Sale el (hora de Mazatlán)
+        <input type="datetime-local" className={campo + ' mt-2 normal-case tracking-normal'} value={cuando} onChange={(e) => setCuando(e.target.value)} />
+      </label>
+      <div className="flex flex-wrap items-center gap-4 mt-3">
+        <Boton tono="linea" disabled={accion.ocupado || !cuando}
+          onClick={() => accion.correr(() => rpc('crm_reprogramar', { p_pieza: pieza.id, p_cuando: aInstante(cuando) }))}>Cambiar fecha</Boton>
+        <Boton tono="texto" className="underline" disabled={accion.ocupado}
+          onClick={() => { if (window.confirm('¿Cancelar esta publicación? No saldrá.')) accion.correr(() => rpc('crm_cancelar_publicacion', { p_pieza: pieza.id })) }}>Cancelar publicación</Boton>
+      </div>
+      {accion.error && <p role="alert" className="text-sm text-red-700 mt-3">{accion.error}</p>}
+    </div>
+  )
+}
+
+/** Calendario corto: qué sale, cuándo y dónde. */
+function Agenda({ piezas }: { piezas: J[] }) {
+  const filas = piezas
+    .flatMap((p) => (p.publicaciones ?? []).filter((u: J) => u.estado === 'programada' || u.estado === 'publicando').map((u: J) => ({ ...u, pieza: p })))
+    .sort((a, b) => +new Date(a.programada_para) - +new Date(b.programada_para))
+  if (!filas.length) return <p className="text-sm text-muted mb-12">Nada programado. Lo que apruebes aparece aquí con su fecha y hora.</p>
+  return (
+    <ol className="mb-12 border border-border bg-surface divide-y divide-border max-w-3xl" data-agenda>
+      {filas.map((u) => (
+        <li key={u.pieza.id + u.red} className="px-5 py-3 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+          <span className="font-mono text-xs text-ink w-44">{fecha(u.programada_para)}</span>
+          <span className="text-2xs uppercase tracking-widest text-muted w-24">{CANAL[u.red]}</span>
+          <a href={`#pieza-${u.pieza.id}`} className="text-sm text-ink hover:underline">{u.pieza.tema ?? u.pieza.nombre}</a>
+          {u.estado === 'publicando' && <Marca tono="ink">Publicando</Marca>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function Aprobaciones() {
   const { cuenta } = useCuenta()
   const { datos, error, cargando, recargar } = useDatos<J[]>(cuenta ? () => rpc('crm_aprobaciones', { p_cuenta: cuenta.id }) : null,
@@ -84,6 +132,8 @@ export function Publicar() {
   const [aviso, setAviso] = useState('')
   return (
     <>
+      <Titulo>Programación</Titulo>
+      {datos && <Agenda piezas={datos} />}
       <Titulo extra={
         <Boton tono="linea" disabled={accion.ocupado || !cuenta}
           onClick={async () => { if (await accion.correr(() => rpc('crm_sincronizar_figma', { p_cuenta: cuenta!.id }))) setAviso('Pedido a Figma. Las piezas nuevas aparecen aquí en un momento.') }}>
@@ -97,7 +147,7 @@ export function Publicar() {
         vacio={datos?.length === 0 && 'Aún no hay piezas. Conecta Figma en Conexiones y nombra cada marco «fecha · canal · tema».'}>
         <ul className="grid gap-6 md:grid-cols-2">
           {(datos ?? []).map((p) => (
-            <li key={p.id} className="border border-border bg-surface p-5 grid gap-5 sm:grid-cols-[10rem_1fr]" data-pieza={p.id}>
+            <li key={p.id} id={`pieza-${p.id}`} className="border border-border bg-surface p-5 grid gap-5 sm:grid-cols-[10rem_1fr] scroll-mt-24" data-pieza={p.id}>
               <Foto ruta={p.ruta} alt={p.tema ?? p.nombre} />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -109,6 +159,11 @@ export function Publicar() {
                 {p.aprobacion
                   ? <CajaDecision key={p.id + p.texto} id={p.aprobacion} texto={p.texto ?? ''} etiqueta="Aprobar y programar" alTerminar={recargar} />
                   : p.texto && <p className="text-sm text-muted whitespace-pre-wrap">{p.texto}</p>}
+                {(p.estado === 'rechazada' || p.estado === 'descartada') && p.ruta && !p.aviso && (
+                  <Boton tono="linea" className="mt-3" disabled={accion.ocupado}
+                    onClick={() => accion.correr(() => rpc('crm_reproponer', { p_pieza: p.id }))}>Proponer otra vez</Boton>
+                )}
+                <Programada key={p.id + (p.publicaciones ?? []).map((u: J) => u.programada_para).join()} pieza={p} alTerminar={recargar} />
                 <ul className="mt-4 space-y-2">
                   {(p.publicaciones ?? []).map((u: J) => (
                     <li key={u.red} className="text-sm">

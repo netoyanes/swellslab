@@ -14,7 +14,7 @@ export const ESTADO_MSJ: Record<string, string> = {
   recibido: 'Recibido', borrador: 'Borrador', por_enviar: 'Por enviar', enviado: 'Enviado', error: 'Error', descartado: 'Descartado',
 }
 export const ESTADO_PIEZA: Record<string, string> = {
-  nueva: 'Falta corregir', por_aprobar: 'Por aprobar', aprobada: 'Aprobada', publicada: 'Publicada', descartada: 'Descartada', error: 'Error',
+  nueva: 'Falta corregir', por_aprobar: 'Por aprobar', aprobada: 'Aprobada', publicada: 'Publicada', descartada: 'Fuera de Listo', rechazada: 'Rechazada', error: 'Error',
 }
 export const ESTADO_PUB: Record<string, string> = { programada: 'Programada', publicando: 'Publicando', publicada: 'Publicada', error: 'Error' }
 export const ESTADO_CANAL: Record<string, string> = { activo: 'Conectado', vencido: 'Hay que volver a conectar', error: 'Con error', desconectado: 'Desconectado' }
