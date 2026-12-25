@@ -4,3 +4,4 @@ import "./radar.ts";
 import "./correo.ts";
 import "./noticias.ts";
 import "./diseno.ts";
+import "./linkedin.ts";

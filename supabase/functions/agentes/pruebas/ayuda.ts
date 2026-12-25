@@ -37,10 +37,10 @@ export function sinError(r: J) {
 }
 /** Registra todo fetch saliente y contesta con lo que diga `responder`. Sirve para probar que nada real recibe escrituras. */
 export function espiarFetch(responder: (url: string, init?: RequestInit) => Response | null = () => null) {
-  const original = globalThis.fetch, llamadas: { url: string; metodo: string }[] = [];
+  const original = globalThis.fetch, llamadas: { url: string; metodo: string; cuerpo?: string }[] = [];
   globalThis.fetch = ((entrada: string | URL | Request, init?: RequestInit) => {
     const url = String(entrada instanceof Request ? entrada.url : entrada), metodo = (init?.method ?? "GET").toUpperCase();
-    llamadas.push({ url, metodo });
+    llamadas.push({ url, metodo, ...(typeof init?.body === "string" ? { cuerpo: init.body } : {}) });
     return Promise.resolve(responder(url, init) ?? new Response("{}", { status: 200, headers: { "content-type": "application/json" } }));
   }) as typeof fetch;
   return { llamadas, soltar: () => { globalThis.fetch = original; } };

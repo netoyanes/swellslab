@@ -2,7 +2,7 @@
 import type { Ctx } from "../_shared/contexto.ts";
 import { env } from "../_shared/entorno.ts";
 
-export interface Almacen { simulado?: boolean; subir(bucket: string, ruta: string, datos: Uint8Array, tipo: string): Promise<void>; firmar(bucket: string, ruta: string, segundos?: number): Promise<string> }
+export interface Almacen { simulado?: boolean; subir(bucket: string, ruta: string, datos: Uint8Array, tipo: string): Promise<void>; firmar(bucket: string, ruta: string, segundos?: number): Promise<string>; bajar(bucket: string, ruta: string): Promise<Uint8Array | null> }
 export const memoria = new Map<string, Uint8Array>();
 
 function real(): Almacen | null {
@@ -19,12 +19,17 @@ function real(): Almacen | null {
       if (!r.ok) throw new Error(`Storage no firmó ${ruta}: ${r.status}`);
       return `${url}/storage/v1${(await r.json()).signedURL}`;
     },
+    async bajar(bucket, ruta) {
+      const r = await fetch(`${url}/storage/v1/object/${bucket}/${ruta}`, { headers: cab });
+      return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+    },
   };
 }
 const simulado = (): Almacen => ({
   simulado: true,
   subir(bucket, ruta, datos) { memoria.set(`${bucket}/${ruta}`, datos); return Promise.resolve(); },
   firmar: (bucket, ruta) => Promise.resolve(`https://almacen.simulado/${bucket}/${ruta}`),
+  bajar: (bucket, ruta) => Promise.resolve(memoria.get(`${bucket}/${ruta}`) ?? null),
 });
 /** El almacén es parte del propio proyecto: se usa el real también en corridas simuladas, para que la vista previa exista. */
 export function almacen(ctx: Ctx): Almacen {

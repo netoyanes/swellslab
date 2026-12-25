@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation'
+import { Bitacora } from '@/components/admin/Bitacora'
 
-export default function Admin() {
-  redirect('/admin/cola')
+export default function Page() {
+  return <Bitacora />
 }

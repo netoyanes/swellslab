@@ -120,7 +120,7 @@ export function Agentes() {
                 {limpiar.error && <span className="text-red-700"> {limpiar.error}</span>}
               </p>
             )}
-            {TABLAS.map((t) => <TablaAdmin key={t.tabla} t={t} cuenta={cuenta.id} />)}
+            {TABLAS.filter((t) => t.tabla !== 'bitacora').map((t) => <TablaAdmin key={t.tabla} t={t} cuenta={cuenta.id} />)}
             <p className="font-mono text-2xs uppercase tracking-widest text-muted">Actualizado {fecha(new Date().toISOString())}</p>
           </>
         )}

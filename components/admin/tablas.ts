@@ -33,6 +33,14 @@ export const TABLAS: Tabla[] = [
       { clave: 'activa', etiqueta: 'Activa', tipo: 'si_no' },
       { clave: 'pedir_pieza', etiqueta: 'Armar pieza en la siguiente corrida', tipo: 'si_no' },
     ] },
+  { tabla: 'bitacora', titulo: 'Bitácora', ayuda: 'Anota lo que pasó: una visita, una demo, algo que mediste. El domingo en la noche salen de aquí dos borradores de LinkedIn. El dato es la cifra o el hecho con que abre la publicación, escrito como debe salir (por ejemplo: «2 visitas»).',
+    nuevo: { tipo: 'nota', fecha: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mazatlan' }) },
+    campos: [
+      { clave: 'fecha', etiqueta: 'Fecha', tipo: 'fecha' },
+      { clave: 'tipo', etiqueta: 'Tipo', opciones: ['nota', 'visita', 'demo', 'medicion', 'operacion'] },
+      { clave: 'texto', etiqueta: 'Qué pasó', tipo: 'largo' },
+      { clave: 'dato', etiqueta: 'Dato (opcional)' },
+    ] },
   { tabla: 'proyectos', titulo: 'Proyectos y mensualidades', ayuda: 'Con tres proyectos en montaje, el radar se queda en sombra. El día 30 de cada proyecto el jefe de turno prepara el informe.',
     nuevo: { estado: 'montaje', mensualidad: false },
     campos: [
