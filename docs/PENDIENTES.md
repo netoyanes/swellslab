@@ -81,7 +81,7 @@ Sin su credencial, cada agente usa datos de ejemplo y lo deja anotado en la corr
 
 - **El agente 1 puede contestar solo.** El respondedor de mensajes que ya existía tiene un camino de respuesta automática dentro de la ventana de 24 horas. Eso roza la regla 2 de este encargo («nada sale a mi nombre sin una fila aprobada»). No lo toqué porque pediste no romper los agentes 1 y 2. Decide si lo dejas así o lo pasas todo por la cola.
 - **La conexión de Figma marca error.** Desde antes de esta sesión falla al bajar imágenes (un error de red al llegar al almacén de Figma). Revísala en `/studio/crm/conexiones`. Con el reloj encendido, el jefe de turno la reportará como alarma.
-- **Hay 23 aprobaciones pendientes** del publicador anterior. Siguen donde estaban y ahora también se ven en `/admin/cola`.
+- **Hay 23 aprobaciones pendientes** de lo que ya existía (respuestas y piezas). Siguen donde estaban; cuando publiques el portal también se verán en `/admin/cola`.
 
 ## Antes de pasar cada agente a `activo`
 
