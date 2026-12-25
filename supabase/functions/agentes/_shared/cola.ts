@@ -16,6 +16,8 @@ export interface Propuesta {
   objeto?: string | null; venceEnDias?: number | null;
 }
 /** Deja una propuesta en la cola. Regresa null si el destinatario está suprimido o si ya hay una igual pendiente. */
+/** Adaptadores de los que sale el contenido de una propuesta. */
+const FUENTES = ["claude", "busqueda_web", "google_places", "meta_anuncios"];
 export async function proponer(ctx: Ctx, p: Propuesta): Promise<string | null> {
   const canal = p.contenido?.canal ?? "correo";
   if (p.contenido?.para && await suprimido(ctx.cuenta.id, canal, p.contenido.para)) {
@@ -26,7 +28,11 @@ export async function proponer(ctx: Ctx, p: Propuesta): Promise<string | null> {
     const [ya] = await sql`select id from crm.aprobaciones where cuenta_id = ${ctx.cuenta.id} and objeto = ${p.objeto} and estado = 'pendiente' limit 1`;
     if (ya) return null;
   }
-  const modo = ctx.simulado ? "simulado" : ctx.modo;
+  // Si a una corrida real le faltó una credencial y el contenido salió de datos de ejemplo, la fila entra como simulada:
+  // se puede ver y aprobar, pero nunca dará permiso para enviar, publicar ni gastar.
+  const deEjemplo = ctx.simulado ? [] : FUENTES.filter((f) => ctx.corrida.adaptadores[f] === "simulado");
+  const modo = ctx.simulado || deEjemplo.length ? "simulado" : ctx.modo;
+  if (deEjemplo.length) p = { ...p, motivo: `Datos de ejemplo: faltó la credencial de ${deEjemplo.join(", ")}. ${p.motivo ?? ""}`.trim() };
   const [a] = await sql`
     insert into crm.aprobaciones (cuenta_id, tipo, agente, resumen, motivo, vista_previa, contenido, modo, lote, objeto, vence_en)
     values (${ctx.cuenta.id}, ${p.tipo}, ${ctx.agente}, ${p.resumen.slice(0, 300)}, ${p.motivo ?? null}, ${p.vista_previa}, ${sql.json(p.contenido)},
