@@ -14,6 +14,14 @@ export const TABLAS: Tabla[] = [
       { clave: 'senal', etiqueta: 'Señal', ayuda: 'La calcula el código a partir de la auditoría. No inventes señales nuevas: no sumarían.' },
       { clave: 'activa', etiqueta: 'Activa', tipo: 'si_no' },
     ] },
+  { tabla: 'noticias_temas', titulo: 'Temas de noticias', ayuda: 'El editor prepara dos piezas por semana, una por pilar. Las fuentes preferidas van separadas por comas (por ejemplo: gob.mx, unep.org).',
+    nuevo: { activa: true, pilar: 'ia' },
+    campos: [
+      { clave: 'tema', etiqueta: 'Tema' },
+      { clave: 'pilar', etiqueta: 'Pilar', opciones: ['ia', 'sustentabilidad'] },
+      { clave: 'fuentes_preferidas', etiqueta: 'Fuentes preferidas', tipo: 'lista' },
+      { clave: 'activa', etiqueta: 'Activo', tipo: 'si_no' },
+    ] },
   { tabla: 'proyectos', titulo: 'Proyectos y mensualidades', ayuda: 'Con tres proyectos en montaje, el radar se queda en sombra. El día 30 de cada proyecto el jefe de turno prepara el informe.',
     nuevo: { estado: 'montaje', mensualidad: false },
     campos: [
