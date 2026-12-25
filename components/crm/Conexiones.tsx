@@ -227,6 +227,64 @@ function Ajustes() {
   )
 }
 
+/** Llaves para conectar una conversación o proyecto de Claude con el portal. La llave se ve una sola vez. */
+function Claude() {
+  const { cuenta } = useCuenta()
+  const { datos, error, cargando, recargar } = useDatos<J[]>(cuenta ? () => rpc('crm_mcp_lista', { p_cuenta: cuenta.id }) : null, [], 'mcp:' + cuenta?.id)
+  const accion = useAccion(recargar)
+  const [f, setF] = useState({ nombre: '', programar: false })
+  const [liga, setLiga] = useState('')
+  const [copiada, setCopiada] = useState(false)
+
+  async function crear(e: React.FormEvent) {
+    e.preventDefault(); setLiga(''); setCopiada(false)
+    await accion.correr(async () => {
+      const r = await rpc<J>('crm_mcp_crear', { p_cuenta: cuenta!.id, p_nombre: f.nombre, p_programar: f.programar })
+      setLiga(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/crm/mcp/${r.llave}`)
+      setF({ nombre: '', programar: false })
+    })
+  }
+  return (
+    <section className="mb-16" data-claude>
+      <Titulo>Claude</Titulo>
+      <p className="text-sm text-muted max-w-2xl mb-5">Conecta una conversación o un proyecto de Claude para que programe contenido y lea los resultados. Crea una llave, copia la dirección y pégala en Claude como conector personalizado.</p>
+      {accion.error && <Aviso tono="error">{accion.error}</Aviso>}
+      {liga && (
+        <div className="border border-sea/40 bg-foam p-5 mb-6 max-w-2xl">
+          <p className="text-sm text-deep mb-3">Copia esta dirección ahora. No se vuelve a mostrar. Quien la tenga puede usar el portal a tu nombre: no la compartas.</p>
+          <input readOnly value={liga} aria-label="Dirección del conector" onFocus={(e) => e.target.select()} className={campo + ' font-mono text-xs md:text-xs'} />
+          <div className="mt-3"><Boton onClick={async () => { await navigator.clipboard.writeText(liga); setCopiada(true) }}>{copiada ? 'Copiada' : 'Copiar dirección'}</Boton></div>
+        </div>
+      )}
+      <Estado cargando={cargando || !cuenta} error={error}>
+        {(datos ?? []).length > 0 && (
+          <ul className="border border-border divide-y divide-border bg-surface mb-6 max-w-2xl">
+            {(datos ?? []).map((k) => (
+              <li key={k.id} className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm text-ink">{k.nombre} <Marca tono={k.puede_programar ? 'ink' : 'gris'}>{k.puede_programar ? 'Puede programar' : 'Solo propone'}</Marca></p>
+                  <p className="text-sm text-muted">Creada el {fecha(k.creado_en, false)} · {k.usado_en ? `usada el ${fecha(k.usado_en)}` : 'sin usar'}</p>
+                </div>
+                <Boton tono="texto" disabled={accion.ocupado} onClick={() => { if (confirm(`¿Revocar la llave «${k.nombre}»? Claude deja de tener acceso con ella.`)) accion.correr(() => rpc('crm_mcp_revocar', { p_acceso: k.id })) }}>Revocar</Boton>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Estado>
+      <form onSubmit={crear} className="border border-border bg-surface p-5 max-w-2xl grid gap-4">
+        <label className="font-mono text-2xs uppercase tracking-widest text-muted">Nombre de la llave
+          <input className={campo + ' mt-2 normal-case tracking-normal'} placeholder="Proyecto de contenido" value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} required maxLength={60} />
+        </label>
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input type="checkbox" className="mt-1" checked={f.programar} onChange={(e) => setF({ ...f, programar: e.target.checked })} />
+          <span>Puede programar sin pasar por Aprobaciones <span className="block text-muted">Lo que Claude programe con esta llave cuenta como aprobado por ti y sale solo en su fecha. Sin marcar, Claude solo deja el texto propuesto y tú apruebas aquí.</span></span>
+        </label>
+        <div><Boton type="submit" tono="linea" disabled={accion.ocupado || !cuenta}>Crear llave</Boton></div>
+      </form>
+    </section>
+  )
+}
+
 export function Conexiones() {
-  return <><Canales /><Fichas /><Ajustes /></>
+  return <><Canales /><Claude /><Fichas /><Ajustes /></>
 }

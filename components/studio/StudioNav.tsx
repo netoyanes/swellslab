@@ -14,6 +14,7 @@ export const SECCIONES = [
   { label: 'Bandeja', href: '/studio/crm/bandeja' },
   { label: 'Aprobaciones', href: '/studio/crm/aprobaciones' },
   { label: 'Publicar', href: '/studio/crm/publicar' },
+  { label: 'Resultados', href: '/studio/crm/resultados' },
   { label: 'Contactos', href: '/studio/crm/contactos' },
   { label: 'Conexiones', href: '/studio/crm/conexiones' },
 ] as const
@@ -37,7 +38,7 @@ export function StudioNav() {
         <div className="max-w-screen-xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-6">
           <div className="flex items-center gap-8 min-w-0 h-full">
             <Link href="/studio" className="font-display text-2xl leading-none text-canvas shrink-0">Swells</Link>
-            <nav aria-label="Secciones" className="hidden lg:flex items-stretch gap-6 h-full">
+            <nav aria-label="Secciones" className="hidden lg:flex items-stretch gap-5 h-full">
               {SECCIONES.map(({ label, href }) => (
                 <Link key={href} href={href} aria-current={activa === href ? 'page' : undefined}
                   className={['flex items-center text-sm border-b-2 pt-0.5 transition-colors',
