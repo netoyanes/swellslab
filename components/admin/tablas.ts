@@ -2,6 +2,18 @@
 import type { Tabla } from './Tablas'
 
 export const TABLAS: Tabla[] = [
+  { tabla: 'radar_busquedas', titulo: 'Búsquedas del radar', ayuda: 'Cada noche el radar busca estos giros en estas zonas. Ejemplo: «hotel boutique» en «Centro Histórico, Mazatlán».',
+    nuevo: { activa: true },
+    campos: [{ clave: 'giro', etiqueta: 'Giro' }, { clave: 'zona', etiqueta: 'Zona' }, { clave: 'activa', etiqueta: 'Activa', tipo: 'si_no' }] },
+  { tabla: 'radar_criterios', titulo: 'Criterios del puntaje', ayuda: 'El puntaje es la suma de los criterios que se cumplen, de 0 a 100. Cambia los puntos o apaga un criterio.',
+    nuevo: { activa: true, grupo: 'hueco' },
+    campos: [
+      { clave: 'descripcion', etiqueta: 'Criterio' },
+      { clave: 'puntos', etiqueta: 'Puntos', tipo: 'numero' },
+      { clave: 'grupo', etiqueta: 'Grupo', opciones: ['encaje', 'hueco', 'venta', 'contacto'] },
+      { clave: 'senal', etiqueta: 'Señal', ayuda: 'La calcula el código a partir de la auditoría. No inventes señales nuevas: no sumarían.' },
+      { clave: 'activa', etiqueta: 'Activa', tipo: 'si_no' },
+    ] },
   { tabla: 'proyectos', titulo: 'Proyectos y mensualidades', ayuda: 'Con tres proyectos en montaje, el radar se queda en sombra. El día 30 de cada proyecto el jefe de turno prepara el informe.',
     nuevo: { estado: 'montaje', mensualidad: false },
     campos: [
