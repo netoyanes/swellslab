@@ -8,7 +8,7 @@ export const suprimir = (cuenta: string, canal: string, valor: string, motivo: s
   sql`select privado.suprimir(${cuenta}, ${canal}, ${valor}, ${motivo}, ${origen})`;
 
 export interface Propuesta {
-  tipo: "prospecto" | "correo" | "noticia" | "linkedin" | "anuncio" | "reporte" | "referido";
+  tipo: "prospecto" | "correo" | "noticia" | "diseno" | "linkedin" | "anuncio" | "reporte" | "referido";
   resumen: string; vista_previa: string;
   /** `editable`: campos de texto que la persona puede cambiar antes de aprobar. `para` + `canal`: destinatario (se revisa la supresión). */
   contenido: J; motivo?: string | null; lote?: string | null;

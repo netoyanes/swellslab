@@ -22,6 +22,17 @@ export const TABLAS: Tabla[] = [
       { clave: 'fuentes_preferidas', etiqueta: 'Fuentes preferidas', tipo: 'lista' },
       { clave: 'activa', etiqueta: 'Activo', tipo: 'si_no' },
     ] },
+  { tabla: 'ofertas', titulo: 'Piezas de oferta', ayuda: 'El agente de diseño arma una pieza por red con su código de origen (ig o fb + paquete). El precio lo escribes tú tal como debe salir; si lo dejas vacío, la pieza no lleva precio.',
+    nuevo: { activa: true, pedir_pieza: true, bundle: 'zarpe' },
+    campos: [
+      { clave: 'bundle', etiqueta: 'Paquete', opciones: ['zarpe', 'corriente', 'oleaje', 'marea'] },
+      { clave: 'titular', etiqueta: 'Titular' },
+      { clave: 'texto', etiqueta: 'Texto', tipo: 'largo' },
+      { clave: 'precio', etiqueta: 'Precio (como debe salir)' },
+      { clave: 'llamada', etiqueta: 'Llamada a escribir' },
+      { clave: 'activa', etiqueta: 'Activa', tipo: 'si_no' },
+      { clave: 'pedir_pieza', etiqueta: 'Armar pieza en la siguiente corrida', tipo: 'si_no' },
+    ] },
   { tabla: 'proyectos', titulo: 'Proyectos y mensualidades', ayuda: 'Con tres proyectos en montaje, el radar se queda en sombra. El día 30 de cada proyecto el jefe de turno prepara el informe.',
     nuevo: { estado: 'montaje', mensualidad: false },
     campos: [

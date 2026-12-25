@@ -3,3 +3,4 @@ import "./jefe.ts";
 import "./radar.ts";
 import "./correo.ts";
 import "./noticias.ts";
+import "./diseno.ts";
