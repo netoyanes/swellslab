@@ -61,7 +61,7 @@ function Canales() {
           {(datos ?? []).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-4 px-4">
               <div>
-                <p className="text-sm text-ink"><span className="text-2xs uppercase tracking-widest text-muted mr-2">{CANAL[c.tipo] ?? c.tipo}</span>{c.nombre ?? c.id_externo}</p>
+                <p className="text-sm text-ink"><span className="font-mono text-2xs uppercase tracking-widest text-muted mr-2">{CANAL[c.tipo] ?? c.tipo}</span>{c.nombre ?? c.id_externo}</p>
                 {c.tipo === 'figma' && <p className="text-2xs text-muted mt-1">Página «{c.config?.pagina}», sección «{c.config?.seccion}»{c.config?.ultima_sincronizacion ? ` · última lectura ${fecha(c.config.ultima_sincronizacion)}` : ''}</p>}
                 {c.error && <p className="text-sm text-red-700 mt-1">{c.error}</p>}
               </div>
@@ -77,7 +77,7 @@ function Canales() {
         </ul>
       </Estado>
       <form onSubmit={conectarFigma} className="border border-border bg-surface p-5 max-w-2xl">
-        <p className="text-2xs uppercase tracking-widest text-muted mb-4">{hayFigma ? 'Cambiar archivo o token de Figma' : 'Conectar Figma'}</p>
+        <p className="font-mono text-2xs uppercase tracking-widest text-muted mb-4">{hayFigma ? 'Cambiar archivo o token de Figma' : 'Conectar Figma'}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <input required className={campo + ' sm:col-span-2'} placeholder="Liga del archivo de Figma" value={figma.archivo} onChange={(e) => setFigma({ ...figma, archivo: e.target.value })} />
           <input required type="password" autoComplete="off" className={campo + ' sm:col-span-2'} placeholder="Token personal de Figma (solo lectura del archivo)" value={figma.token} onChange={(e) => setFigma({ ...figma, token: e.target.value })} />
@@ -144,7 +144,7 @@ function Fichas() {
           <input className={campo} placeholder="De qué trata, en una frase" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} />
           <textarea rows={6} className={campo} placeholder={'Hechos, uno por línea. Solo lo que sea cierto y esté confirmado.'} value={f.hechos} onChange={(e) => setF({ ...f, hechos: e.target.value })} />
           <div>
-            <p className="text-2xs uppercase tracking-widest text-muted mb-2">Precios (MXN)</p>
+            <p className="font-mono text-2xs uppercase tracking-widest text-muted mb-2">Precios (MXN)</p>
             {f.precios.map((p, i) => {
               const cambiar = (k: string, v: string) => setF({ ...f, precios: f.precios.map((x, j) => (j === i ? { ...x, [k]: v } : x)) })
               return (
@@ -209,15 +209,15 @@ function Ajustes() {
           <input type="checkbox" className="mt-1" checked={a.respuestas_automaticas} onChange={(e) => setA({ ...a, respuestas_automaticas: e.target.checked })} />
           <span>Respuestas automáticas <span className="block text-muted">Solo aplica a las fichas marcadas como seguras. Todo lo demás espera tu aprobación.</span></span>
         </label>
-        <label className="text-2xs uppercase tracking-widest text-muted">Presentación
+        <label className="font-mono text-2xs uppercase tracking-widest text-muted">Presentación
           <input className={campo + ' mt-2 normal-case tracking-normal'} value={a.presentacion} onChange={(e) => setA({ ...a, presentacion: e.target.value })} />
           <span className="block normal-case tracking-normal mt-1">Va al inicio del primer mensaje. Siempre debe decir «asistente virtual».</span>
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="text-2xs uppercase tracking-widest text-muted">Hora de publicación (Mazatlán)
+          <label className="font-mono text-2xs uppercase tracking-widest text-muted">Hora de publicación (Mazatlán)
             <input className={campo + ' mt-2 normal-case tracking-normal'} value={a.hora_publicacion} onChange={(e) => setA({ ...a, hora_publicacion: e.target.value })} />
           </label>
-          <label className="text-2xs uppercase tracking-widest text-muted">Seguimientos, horas después (máximo dos)
+          <label className="font-mono text-2xs uppercase tracking-widest text-muted">Seguimientos, horas después (máximo dos)
             <input className={campo + ' mt-2 normal-case tracking-normal'} value={a.seguimiento_horas} onChange={(e) => setA({ ...a, seguimiento_horas: e.target.value })} />
           </label>
         </div>

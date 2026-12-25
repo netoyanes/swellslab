@@ -8,7 +8,7 @@
   }
 
   html {
-    background-color: #F9F8F6;
+    background-color: #FBF8F2;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -16,6 +16,12 @@
 
   body {
     @apply bg-canvas text-ink font-sans;
+  }
+
+  /* Foco visible para teclado */
+  :focus-visible {
+    outline: 2px solid #1E6F7A;
+    outline-offset: 2px;
   }
 
   ::selection {

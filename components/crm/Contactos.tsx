@@ -21,7 +21,7 @@ export function Contactos() {
             <li key={k.id}>
               <Link href={`/studio/crm/contactos/${k.id}`} className="flex flex-wrap items-center justify-between gap-3 py-4 px-4 hover:bg-canvas transition-colors">
                 <span className="text-sm text-ink">{k.nombre} {k.baja && <Marca tono="rojo">Baja</Marca>}</span>
-                <span className="text-2xs uppercase tracking-widest text-muted">
+                <span className="font-mono text-2xs uppercase tracking-widest text-muted">
                   {(k.canales ?? []).map((c: string) => CANAL[c] ?? c).join(' · ')}{k.ultima ? ` · ${hace(k.ultima)}` : ''}
                 </span>
               </Link>
@@ -50,12 +50,12 @@ export function Contacto({ id }: { id: string }) {
               <ul className="space-y-1 mb-8">
                 {(datos.identidades ?? []).map((i: J) => (
                   <li key={i.canal + i.valor} className="text-sm text-ink">
-                    <span className="text-2xs uppercase tracking-widest text-muted mr-2">{CANAL[i.canal] ?? i.canal}</span>
+                    <span className="font-mono text-2xs uppercase tracking-widest text-muted mr-2">{CANAL[i.canal] ?? i.canal}</span>
                     {i.nombre || i.valor}
                   </li>
                 ))}
               </ul>
-              <h3 className="text-2xs uppercase tracking-widest text-muted mb-3">Oportunidades</h3>
+              <h3 className="font-mono text-2xs uppercase tracking-widest text-muted mb-3">Oportunidades</h3>
               <ul className="space-y-2 mb-8">
                 {(datos.oportunidades ?? []).map((o: J) => (
                   <li key={o.id} className="flex items-center justify-between gap-3">
@@ -65,7 +65,7 @@ export function Contacto({ id }: { id: string }) {
                 ))}
                 {!datos.oportunidades?.length && <li className="text-sm text-muted">Ninguna.</li>}
               </ul>
-              <h3 className="text-2xs uppercase tracking-widest text-muted mb-3">Conversaciones</h3>
+              <h3 className="font-mono text-2xs uppercase tracking-widest text-muted mb-3">Conversaciones</h3>
               <ul className="space-y-2 mb-8">
                 {(datos.conversaciones ?? []).map((v: J) => (
                   <li key={v.id} className="flex items-center justify-between gap-3">
@@ -77,7 +77,7 @@ export function Contacto({ id }: { id: string }) {
                 ))}
                 {!datos.conversaciones?.length && <li className="text-sm text-muted">Ninguna.</li>}
               </ul>
-              <h3 className="text-2xs uppercase tracking-widest text-muted mb-3">Agregar nota</h3>
+              <h3 className="font-mono text-2xs uppercase tracking-widest text-muted mb-3">Agregar nota</h3>
               <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={3} className={campo} placeholder="Solo la ve el equipo." />
               <Boton className="mt-3" disabled={accion.ocupado || !nota.trim()}
                 onClick={async () => { if (await accion.correr(() => rpc('crm_nota', { p_contacto: id, p_texto: nota }))) setNota('') }}>
@@ -86,7 +86,7 @@ export function Contacto({ id }: { id: string }) {
               {accion.error && <div className="mt-4"><Aviso tono="error">{accion.error}</Aviso></div>}
             </div>
             <div>
-              <h3 className="text-2xs uppercase tracking-widest text-muted mb-5">Línea de tiempo</h3>
+              <h3 className="font-mono text-2xs uppercase tracking-widest text-muted mb-5">Línea de tiempo</h3>
               <Linea actividades={datos.actividades} />
             </div>
           </div>

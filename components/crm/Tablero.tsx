@@ -16,11 +16,11 @@ export function Tablero() {
       <div className="flex flex-wrap gap-3 mb-8">
         <Link href="/studio/crm/aprobaciones" className="border border-border px-4 py-3 hover:border-ink transition-colors">
           <span className="font-display text-2xl text-ink" data-contador="pendientes">{datos?.pendientes ?? 0}</span>
-          <span className="ml-3 text-2xs uppercase tracking-widest text-muted">por aprobar</span>
+          <span className="ml-3 font-mono text-2xs uppercase tracking-widest text-muted">por aprobar</span>
         </Link>
         <Link href="/studio/crm/bandeja" className="border border-border px-4 py-3 hover:border-ink transition-colors">
           <span className="font-display text-2xl text-ink">{datos?.por_atender ?? 0}</span>
-          <span className="ml-3 text-2xs uppercase tracking-widest text-muted">esperan a una persona</span>
+          <span className="ml-3 font-mono text-2xs uppercase tracking-widest text-muted">esperan a una persona</span>
         </Link>
       </div>
       {accion.error && <Aviso tono="error">{accion.error}</Aviso>}
@@ -29,7 +29,7 @@ export function Tablero() {
           const lista = ops.filter((o) => o.etapa === etapa)
           return (
             <section key={etapa} data-etapa={etapa} className="bg-surface border border-border p-3 min-h-[8rem]">
-              <h2 className="flex justify-between text-2xs uppercase tracking-widest text-muted mb-3">
+              <h2 className="flex justify-between font-mono text-2xs uppercase tracking-widest text-muted mb-3">
                 <span>{ETAPA[etapa]}</span><span>{lista.length}</span>
               </h2>
               <ul className="space-y-3">
@@ -68,9 +68,9 @@ export function Oportunidad({ id }: { id: string }) {
             <div>
               <h2 className="font-display text-3xl text-ink font-light mb-3">{o.titulo}</h2>
               <Marca tono="ink">{ETAPA[o.etapa]}</Marca>
-              <p className="text-2xs uppercase tracking-widest text-muted mt-3">En esta etapa {hace(o.etapa_desde)}</p>
+              <p className="font-mono text-2xs uppercase tracking-widest text-muted mt-3">En esta etapa {hace(o.etapa_desde)}</p>
               {o.propuesta && <p className="text-sm text-muted mt-4">Propuesta: <span className="font-mono text-ink">{o.propuesta}</span></p>}
-              <label className="block text-2xs uppercase tracking-widest text-muted mt-6 mb-2">Mover de etapa</label>
+              <label className="block font-mono text-2xs uppercase tracking-widest text-muted mt-6 mb-2">Mover de etapa</label>
               <select value={o.etapa} disabled={accion.ocupado} className="border border-border bg-surface px-3 py-2 text-sm"
                 onChange={(e) => accion.correr(() => rpc('crm_mover_etapa', { p_oportunidad: id, p_etapa: e.target.value }))}>
                 {ETAPAS.map((e) => <option key={e} value={e}>{ETAPA[e]}</option>)}
@@ -84,7 +84,7 @@ export function Oportunidad({ id }: { id: string }) {
                 </div>
               )}
               {accion.error && <div className="mt-4"><Aviso tono="error">{accion.error}</Aviso></div>}
-              <h3 className="text-2xs uppercase tracking-widest text-muted mt-10 mb-3">Contactos</h3>
+              <h3 className="font-mono text-2xs uppercase tracking-widest text-muted mt-10 mb-3">Contactos</h3>
               <ul className="space-y-2">
                 {(datos.contactos ?? []).map((k: J) => (
                   <li key={k.id}><Link href={`/studio/crm/contactos/${k.id}`} className="text-sm text-ink underline-offset-4 hover:underline">{k.nombre}</Link></li>
@@ -93,7 +93,7 @@ export function Oportunidad({ id }: { id: string }) {
               </ul>
             </div>
             <div>
-              <h3 className="text-2xs uppercase tracking-widest text-muted mb-5">Línea de tiempo</h3>
+              <h3 className="font-mono text-2xs uppercase tracking-widest text-muted mb-5">Línea de tiempo</h3>
               <Linea actividades={datos.actividades} />
             </div>
           </div>

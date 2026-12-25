@@ -8,24 +8,31 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Swells 2027. Coral es el único acento: nunca de fondo completo.
       colors: {
-        canvas: '#F9F8F6',
-        ink: '#1C1C1A',
-        muted: '#8A8A85',
-        border: '#E8E7E3',
+        canvas: '#FBF8F2',
         surface: '#FFFFFF',
-        overlay: 'rgba(10,10,9,0.96)',
+        arena: '#F4EFE6',
+        foam: '#DDEBE6',
+        ink: '#0A1A1F',
+        deep: '#0F3B46',
+        sea: '#1E6F7A',
+        coral: '#FF5B3A',
+        etiqueta: '#B93A1E',
+        muted: '#56676C',
+        border: '#E2DACB',
+        overlay: 'rgba(10,26,31,0.96)',
       },
       fontFamily: {
-        display: ['var(--font-cormorant)', 'Georgia', 'serif'],
-        sans: ['var(--font-ibm-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-ibm-mono)', 'monospace'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'monospace'],
       },
       fontSize: {
-        '2xs': ['0.65rem', { lineHeight: '1rem', letterSpacing: '0.06em' }],
+        '2xs': ['0.72rem', { lineHeight: '1.1rem', letterSpacing: '0.04em' }],
       },
       letterSpacing: {
-        widest: '0.18em',
+        widest: '0.12em',
       },
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',

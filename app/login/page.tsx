@@ -46,23 +46,23 @@ function Entrada() {
     router.push('/')
     router.refresh()
   }
-  const field = 'w-full bg-transparent border-b border-border pb-3 text-sm text-ink placeholder:text-muted/50 outline-none focus:border-ink transition-colors'
+  const field = 'w-full bg-transparent border-b border-border pb-3 text-base text-ink placeholder:text-muted/60 outline-none focus:border-ink transition-colors'
 
   return (
     <div className="space-y-5">
       <button type="button" onClick={entrar} disabled={loading}
-        className="w-full py-3.5 bg-ink text-canvas text-2xs uppercase tracking-widest hover:bg-ink/90 disabled:opacity-40 transition-colors">
+        className="w-full py-3.5 bg-coral text-ink text-sm font-medium hover:brightness-95 disabled:opacity-40 transition-colors">
         {loading ? 'Abriendo Google…' : 'Entrar con Google'}
       </button>
-      {error && <p role="alert" className="text-2xs text-red-500 text-center">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700 text-center">{error}</p>}
       {conClave ? (
         <form onSubmit={entrarConClave} className="space-y-5 pt-6">
           <input type="email" aria-label="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="tu@correo.com" className={field} />
           <input type="password" aria-label="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Contraseña" className={field} />
-          <button type="submit" disabled={loading || !email || !password} className="w-full py-3.5 border border-ink text-ink text-2xs uppercase tracking-widest disabled:opacity-40">Entrar con contraseña</button>
+          <button type="submit" disabled={loading || !email || !password} className="w-full py-3.5 border border-ink/25 text-ink text-sm font-medium disabled:opacity-40">Entrar con contraseña</button>
         </form>
       ) : (
-        <button type="button" onClick={() => setConClave(true)} className="w-full text-center text-2xs uppercase tracking-widest text-muted hover:text-ink transition-colors">
+        <button type="button" onClick={() => setConClave(true)} className="w-full text-center text-sm text-muted hover:text-ink transition-colors">
           Usar contraseña
         </button>
       )}
@@ -74,8 +74,9 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen bg-canvas flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm animate-fade-up">
-        <div className="mb-14 text-center">
-          <span className="font-mono text-xl tracking-[0.22em] uppercase select-none" style={{ color: '#333232' }}>Swells Lab</span>
+        <div className="mb-12 text-center">
+          <p className="font-display text-6xl leading-none text-ink">Swells</p>
+          <p className="mt-4 font-mono text-2xs uppercase tracking-widest text-muted">Portal de operación</p>
         </div>
         <Suspense><Entrada /></Suspense>
       </div>

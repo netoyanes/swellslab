@@ -20,7 +20,7 @@ export function Bandeja() {
     <>
       <div className="flex flex-wrap gap-5 mb-6">
         {[['todas', 'Todas'], ['espera_persona', 'Esperan a una persona'], ['pendientes', 'Con borrador por aprobar'], ['abierta', 'Abiertas'], ['cerrada', 'Cerradas']].map(([k, n]) => (
-          <button key={k} onClick={() => setFiltro(k)} className={`text-2xs uppercase tracking-widest ${filtro === k ? 'text-ink underline underline-offset-4' : 'text-muted hover:text-ink'}`}>{n}</button>
+          <button key={k} onClick={() => setFiltro(k)} className={`font-mono text-2xs uppercase tracking-widest ${filtro === k ? 'text-ink underline underline-offset-4' : 'text-muted hover:text-ink'}`}>{n}</button>
         ))}
       </div>
       <Estado cargando={cargando || !cuenta} error={error} vacio={lista.length === 0 && 'No hay conversaciones aquí.'}>
@@ -33,7 +33,7 @@ export function Bandeja() {
                   <span className="flex flex-wrap gap-2 items-center">
                     {v.pendientes > 0 && <Marca tono="ink">Por aprobar</Marca>}
                     {v.estado !== 'abierta' && <Marca tono={v.estado === 'espera_persona' ? 'rojo' : 'gris'}>{ESTADO_CONV[v.estado]}</Marca>}
-                    <span className="text-2xs uppercase tracking-widest text-muted">{CANAL[v.canal]} · {v.tipo} · {hace(v.fecha)}</span>
+                    <span className="font-mono text-2xs uppercase tracking-widest text-muted">{CANAL[v.canal]} · {v.tipo} · {hace(v.fecha)}</span>
                   </span>
                 </div>
                 {v.ultimo && <p className="text-sm text-muted mt-1 truncate">{v.ultimo.direccion === 'saliente' ? 'Tú: ' : ''}{v.ultimo.texto || '(sin texto)'}</p>}
@@ -71,7 +71,7 @@ export function Conversacion({ id }: { id: string }) {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
                 <Link href={`/studio/crm/contactos/${k.id}`} className="font-display text-3xl text-ink font-light hover:opacity-70">{k.nombre}</Link>
-                <p className="text-2xs uppercase tracking-widest text-muted mt-2">
+                <p className="font-mono text-2xs uppercase tracking-widest text-muted mt-2">
                   {CANAL[v.canal]} · {v.tipo}{v.ficha ? ` · ficha ${v.ficha}` : ''} · seguimientos {v.seguimientos} de 2
                 </p>
               </div>
@@ -94,7 +94,7 @@ export function Conversacion({ id }: { id: string }) {
                     <div className={`max-w-[85%] border p-3 ${mio ? (borrador ? 'border-ink border-dashed bg-surface' : 'border-border bg-surface') : 'border-border bg-canvas'} ${m.estado === 'descartado' ? 'opacity-50' : ''}`}>
                       {borrador ? (
                         <>
-                          <p className="text-2xs uppercase tracking-widest text-muted mb-2">Borrador del asistente{m.aprobacion.motivo ? ` · ${m.aprobacion.motivo}` : ''}</p>
+                          <p className="font-mono text-2xs uppercase tracking-widest text-muted mb-2">Borrador del asistente{m.aprobacion.motivo ? ` · ${m.aprobacion.motivo}` : ''}</p>
                           <textarea rows={4} className={campo} value={edicion[m.id] ?? m.texto} onChange={(e) => setEdicion({ ...edicion, [m.id]: e.target.value })} />
                           <div className="flex flex-wrap gap-3 mt-3">
                             <Boton disabled={accion.ocupado} onClick={() => accion.correr(() => decidir(m.aprobacion.id, true, edicion[m.id] ?? m.texto))}>Aprobar y enviar</Boton>
@@ -106,7 +106,7 @@ export function Conversacion({ id }: { id: string }) {
                         <p className="text-sm text-ink whitespace-pre-wrap">{m.texto || '(sin texto)'}</p>
                       )}
                       {Array.isArray(m.adjuntos) && m.adjuntos.length > 0 && <p className="text-2xs text-muted mt-1">Mandó {m.adjuntos.length} archivo(s)</p>}
-                      <p className="text-2xs uppercase tracking-widest text-muted mt-2">
+                      <p className="font-mono text-2xs uppercase tracking-widest text-muted mt-2">
                         {mio ? ({ ia: 'Asistente', persona: 'Equipo', sistema: 'Sistema' } as J)[m.autor] ?? m.autor : k.nombre} · {fecha(m.fecha)}
                         {mio && !borrador ? ` · ${ESTADO_MSJ[m.estado] ?? m.estado}` : ''}
                       </p>
@@ -117,7 +117,7 @@ export function Conversacion({ id }: { id: string }) {
               })}
             </ul>
 
-            <label className="block text-2xs uppercase tracking-widest text-muted mb-2">Responder tú</label>
+            <label className="block font-mono text-2xs uppercase tracking-widest text-muted mb-2">Responder tú</label>
             <textarea rows={3} className={campo} value={texto} onChange={(e) => setTexto(e.target.value)} disabled={!puede} maxLength={1000}
               placeholder={puede ? 'Sale a tu nombre, sin pasar por el asistente.' : 'No se puede contestar esta conversación ahora.'} />
             <Boton className="mt-3" disabled={!puede || accion.ocupado || !texto.trim()} onClick={responder}>Enviar</Boton>

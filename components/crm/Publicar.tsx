@@ -14,7 +14,7 @@ function Foto({ ruta, alt }: { ruta?: string | null; alt: string }) {
     sb().storage.from('piezas').createSignedUrl(ruta, 3600).then(({ data }) => { if (vivo && data?.signedUrl) setUrl(data.signedUrl) })
     return () => { vivo = false }
   }, [ruta])
-  if (!ruta) return <div className="aspect-square bg-canvas border border-border flex items-center justify-center text-2xs uppercase tracking-widest text-muted">Sin imagen</div>
+  if (!ruta) return <div className="aspect-square bg-canvas border border-border flex items-center justify-center font-mono text-2xs uppercase tracking-widest text-muted">Sin imagen</div>
   // eslint-disable-next-line @next/next/no-img-element
   return url ? <img src={url} alt={alt} className="w-full border border-border" /> : <div className="aspect-square bg-canvas border border-border" />
 }
@@ -47,7 +47,7 @@ function Programada({ pieza, alTerminar }: { pieza: J; alTerminar: () => void })
   if (!primera) return null
   return (
     <div className="mt-4 border-t border-border pt-4">
-      <label className="block text-2xs uppercase tracking-widest text-muted">
+      <label className="block font-mono text-2xs uppercase tracking-widest text-muted">
         Sale el (hora de Mazatlán)
         <input type="datetime-local" className={campo + ' mt-2 normal-case tracking-normal'} value={cuando} onChange={(e) => setCuando(e.target.value)} />
       </label>
@@ -73,7 +73,7 @@ function Agenda({ piezas }: { piezas: J[] }) {
       {filas.map((u) => (
         <li key={u.pieza.id + u.red} className="px-5 py-3 flex flex-wrap items-baseline gap-x-5 gap-y-1">
           <span className="font-mono text-xs text-ink w-44">{fecha(u.programada_para)}</span>
-          <span className="text-2xs uppercase tracking-widest text-muted w-24">{CANAL[u.red]}</span>
+          <span className="font-mono text-2xs uppercase tracking-widest text-muted w-24">{CANAL[u.red]}</span>
           <a href={`#pieza-${u.pieza.id}`} className="text-sm text-ink hover:underline">{u.pieza.tema ?? u.pieza.nombre}</a>
           {u.estado === 'publicando' && <Marca tono="ink">Publicando</Marca>}
         </li>
@@ -95,15 +95,15 @@ export function Aprobaciones() {
               <p className="text-sm text-ink">{a.resumen}</p>
               <span className="flex gap-2 items-center">
                 <Marca tono="ink">{a.tipo === 'respuesta' ? 'Respuesta' : 'Publicación'}</Marca>
-                {a.vence_en && <span className="text-2xs uppercase tracking-widest text-muted">Vence {fecha(a.vence_en)}</span>}
+                {a.vence_en && <span className="font-mono text-2xs uppercase tracking-widest text-muted">Vence {fecha(a.vence_en)}</span>}
               </span>
             </div>
-            {a.motivo && <p className="text-2xs uppercase tracking-widest text-muted mb-3">{a.motivo}</p>}
+            {a.motivo && <p className="font-mono text-2xs uppercase tracking-widest text-muted mb-3">{a.motivo}</p>}
             {a.mensaje && (
               <>
                 {a.mensaje.pregunta && <p className="text-sm text-muted border-l border-border pl-3 mb-4 whitespace-pre-wrap">{a.mensaje.contacto}: {a.mensaje.pregunta}</p>}
                 <CajaDecision key={a.id + a.mensaje.texto} id={a.id} texto={a.mensaje.texto} etiqueta="Aprobar y enviar" alTerminar={recargar} filas={4} />
-                <Link href={`/studio/crm/bandeja/${a.mensaje.conversacion}`} className="inline-block mt-3 text-2xs uppercase tracking-widest text-muted hover:text-ink">
+                <Link href={`/studio/crm/bandeja/${a.mensaje.conversacion}`} className="inline-block mt-3 font-mono text-2xs uppercase tracking-widest text-muted hover:text-ink">
                   Ver conversación en {CANAL[a.mensaje.canal]} →
                 </Link>
               </>
@@ -112,7 +112,7 @@ export function Aprobaciones() {
               <div className="grid gap-5 sm:grid-cols-[12rem_1fr]">
                 <Foto ruta={a.pieza.ruta} alt={a.pieza.tema ?? a.pieza.nombre} />
                 <div>
-                  <p className="text-2xs uppercase tracking-widest text-muted mb-3">{dia(a.pieza.fecha)} · {(a.pieza.redes ?? []).map((r: string) => CANAL[r]).join(' y ')}</p>
+                  <p className="font-mono text-2xs uppercase tracking-widest text-muted mb-3">{dia(a.pieza.fecha)} · {(a.pieza.redes ?? []).map((r: string) => CANAL[r]).join(' y ')}</p>
                   <CajaDecision key={a.id + a.pieza.texto} id={a.id} texto={a.pieza.texto ?? ''} etiqueta="Aprobar y programar" alTerminar={recargar} />
                 </div>
               </div>
@@ -154,7 +154,7 @@ export function Publicar() {
                   <p className="text-sm text-ink">{p.tema ?? p.nombre}</p>
                   <Marca tono={p.estado === 'publicada' ? 'verde' : p.estado === 'por_aprobar' ? 'ink' : 'gris'}>{ESTADO_PIEZA[p.estado] ?? p.estado}</Marca>
                 </div>
-                <p className="text-2xs uppercase tracking-widest text-muted mb-3">{dia(p.fecha)} · {(p.redes ?? []).map((r: string) => CANAL[r]).join(' y ') || 'sin canal'}</p>
+                <p className="font-mono text-2xs uppercase tracking-widest text-muted mb-3">{dia(p.fecha)} · {(p.redes ?? []).map((r: string) => CANAL[r]).join(' y ') || 'sin canal'}</p>
                 {p.aviso && <p className="text-sm text-red-700 mb-3">{p.aviso}</p>}
                 {p.aprobacion
                   ? <CajaDecision key={p.id + p.texto} id={p.aprobacion} texto={p.texto ?? ''} etiqueta="Aprobar y programar" alTerminar={recargar} />
@@ -167,7 +167,7 @@ export function Publicar() {
                 <ul className="mt-4 space-y-2">
                   {(p.publicaciones ?? []).map((u: J) => (
                     <li key={u.red} className="text-sm">
-                      <span className="text-2xs uppercase tracking-widest text-muted mr-2">{CANAL[u.red]}</span>
+                      <span className="font-mono text-2xs uppercase tracking-widest text-muted mr-2">{CANAL[u.red]}</span>
                       {ESTADO_PUB[u.estado] ?? u.estado}
                       {u.estado === 'programada' && ` para ${fecha(u.programada_para)}`}
                       {u.estado === 'publicada' && u.publicada_en && ` el ${fecha(u.publicada_en)}`}

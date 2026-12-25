@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { SOLO_ROL } from '@/lib/roles'
+import { GUARDADAS } from '@/lib/flags'
 
 export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -65,6 +66,12 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(url)
       }
       if (!isStudio) return res
+      if (GUARDADAS.includes(pathname.split('/')[2] ?? '')) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/studio'
+        url.search = ''
+        return NextResponse.redirect(url)
+      }
       if (!role || !['master', 'staff', 'admin'].includes(role)) {
         const url = request.nextUrl.clone()
         url.pathname = '/'

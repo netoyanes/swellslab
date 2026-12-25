@@ -1,14 +1,13 @@
-// Feature flags. The gallery ships; everything else is scaffolded
-// behind "coming soon" states so the IA is in place but nothing
-// half-built is exposed.
+// Qué partes del portal están a la vista. En 2027 el portal es la operación de Swells:
+// ventas (CRM), mensajes y contenido. Lo demás no tiene datos y queda guardado.
 export const FLAGS = {
-  galleries: true,
-  brands: true,
-  tasks: true,
+  galleries: false,
+  brands: false,
+  tasks: false,
   notifications: true,
-  quotes: true,
-  invoices: true,
-  aiDesigner: true,
+  quotes: false,
+  invoices: false,
+  aiDesigner: false,
   documents: false,
   videos: false,
   messaging: false,
@@ -16,3 +15,6 @@ export const FLAGS = {
 
 export type FeatureFlag = keyof typeof FLAGS
 export const isEnabled = (f: FeatureFlag) => FLAGS[f]
+
+// Secciones guardadas: el código sigue en el repositorio, pero la dirección regresa al inicio.
+export const GUARDADAS = ['brands', 'tasks', 'galleries', 'clients', 'quotes', 'invoices', 'mensajes', 'settings']
