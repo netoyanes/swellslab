@@ -1,1 +1,2 @@
 // Carga de todos los agentes (cada uno se registra al importarse).
+import "./jefe.ts";
