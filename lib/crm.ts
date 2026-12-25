@@ -49,3 +49,19 @@ export function hace(v?: string | null): string {
   if (min < 1440) return `hace ${Math.round(min / 60)} h`
   return `hace ${Math.round(min / 1440)} d`
 }
+
+// ───── agentes y cola ─────
+export const AGENTE: Record<string, string> = {
+  mensajes: 'Mensajes', publicador: 'Publicador', radar: 'Radar', correo: 'Correo', noticias: 'Noticias',
+  diseno: 'Diseño', linkedin: 'LinkedIn', anuncios: 'Anuncios', jefe: 'Jefe de turno',
+}
+export const TIPO_COLA: Record<string, string> = {
+  respuesta: 'Respuesta', publicacion: 'Publicación', prospecto: 'Prospecto', correo: 'Correo', noticia: 'Noticia', diseno: 'Diseño',
+  linkedin: 'LinkedIn', anuncio: 'Anuncio', reporte: 'Reporte', referido: 'Referido',
+}
+export const MODO: Record<string, string> = { apagado: 'Apagado', sombra: 'Sombra', activo: 'Activo', simulado: 'Simulado' }
+export const ESTADO_COLA: Record<string, string> = { pendiente: 'Pendiente', aprobada: 'Aprobada', rechazada: 'Descartada', vencida: 'Vencida' }
+export const ERROR_COLA: Record<string, string> = {
+  ...ERROR_RESPUESTA, suprimido: 'Esta persona o negocio está en la lista de supresión. No se le puede escribir.',
+  vencida: 'Esta propuesta ya venció.',
+}
