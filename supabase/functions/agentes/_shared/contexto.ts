@@ -49,13 +49,14 @@ export async function cuentas(id?: string | null): Promise<Cuenta[]> {
 }
 
 /** Corre un paso de un agente para una cuenta y lo deja en crm.agente_corridas. Si no hubo nada que hacer, no deja fila. */
-export async function corrida(cuenta: Cuenta, agente: string, paso: string, o: { simulado?: boolean },
+export async function corrida(cuenta: Cuenta, agente: string, paso: string, o: { simulado?: boolean; siempre?: boolean },
                               f: (ctx: Ctx) => Promise<Resultado>): Promise<J> {
   const [cfg] = await sql`select modo, topes, horarios, modelo, modelo_rapido, privado.modo_efectivo(cuenta_id, agente) as efectivo
                           from crm.config_agentes where cuenta_id = ${cuenta.id} and agente = ${agente}`;
   if (!cfg) return { cuenta: cuenta.slug, omitida: "sin configuración" };
   const simulado = Boolean(o.simulado);
-  if (cfg.efectivo === "apagado" && !simulado) return { cuenta: cuenta.slug, omitida: "apagado" };
+  // Apagado no corre, salvo lo que no puede esperar (una queja, una baja).
+  if (cfg.efectivo === "apagado" && !simulado && !o.siempre) return { cuenta: cuenta.slug, omitida: "apagado" };
   const modo: Modo = cfg.efectivo === "activo" ? "activo" : "sombra";
   const [fila] = await sql`insert into crm.agente_corridas (cuenta_id, agente, paso, modo, simulado)
                            values (${cuenta.id}, ${agente}, ${paso}, ${modo}, ${simulado}) returning id`;
