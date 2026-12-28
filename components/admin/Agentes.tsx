@@ -15,6 +15,7 @@ const QUE_HACE: Record<string, string> = {
   linkedin: 'Deja dos borradores por semana y te recuerda a quién comentar.',
   anuncios: 'Lee tu cuenta de anuncios y propone acciones con monto y motivo.',
   jefe: 'Resumen diario, tablero semanal y alarmas.',
+  whatsapp: 'Contesta a quien escribe con tu guion, identifica a qué viene y llena su expediente.',
 }
 
 function Topes({ a, cuenta, alTerminar }: { a: J; cuenta: string; alTerminar: () => void }) {

@@ -6,3 +6,4 @@ import "./noticias.ts";
 import "./diseno.ts";
 import "./linkedin.ts";
 import "./anuncios.ts";
+import "./whatsapp.ts";

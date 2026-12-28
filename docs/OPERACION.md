@@ -78,6 +78,7 @@ Una noticia entra solo con fuente primaria o con dos fuentes independientes. Si 
 - **Bitácora** (`/admin`): lo que pasó en la semana. Sin bitácora no hay borradores de LinkedIn: el agente no inventa.
 - **Contactos de LinkedIn** (`/admin`): hasta 50, a mano. El sistema solo te recuerda a quién comentar.
 - **Piezas de oferta** (`/admin/agentes`): paquete, titular, texto y precio. El precio lo escribes tú; el modelo no escribe precios.
+- **Guion de WhatsApp** (`/admin/agentes`): los 24 textos que el agente puede decir. Él elige cuál toca; no escribe nada propio. Marca *Seguro* solo en los que aceptas que salgan sin verlos. Si apagas *Seguro* en todos, cada respuesta pasa por la cola aunque el agente esté en activo. No cambies la clave de un texto.
 - **Proyectos** (`/admin/agentes`): tus clientes y su estado. De aquí salen el freno de tres montajes y los informes del día 30.
 
 ## La semana en la cola
@@ -106,7 +107,20 @@ Las alarmas salen arriba en `/admin/cola` y `/admin/agentes`, y en el resumen di
 | **Restricción** | Meta, LinkedIn o Google rechazó una llamada por acceso, límite o bloqueo, y esa salida se pausó. También sale cuando una conexión (Facebook, Instagram o Figma) está vencida o con error. | Lee el mensaje. Si es acceso vencido, vuelve a conectar (Meta y Figma en `/studio/crm/conexiones`; LinkedIn con un token nuevo). Si es un bloqueo, espera y no reintentes ese día. |
 | **Tope de anuncios** | Se llegó al tope mensual, o se rechazó una acción aprobada porque lo rebasaba. | Aprueba «Pausar todo» en la cola o pausa en el Administrador de anuncios. Confirma que el límite de gasto de la cuenta en Meta esté en 3,000 pesos. |
 | **Gasto de Claude** | El mes pasó del tope de aviso (20 dólares). | Mira qué agente gasta más en `/admin/agentes`. Baja búsquedas del radar o temas de noticias, o apaga el reloj. |
+| **Dato sensible por WhatsApp** | Alguien mandó una tarjeta o una clave. No se guardó: quedó una marca en su lugar. | Avísale tú a esa persona que no mande esos datos por ahí. |
 | **Error repetido** | Un agente falló tres corridas seguidas. | Abre su última corrida y lee el error. Mientras tanto ponlo en apagado. |
+
+## El agente de WhatsApp en el día a día
+
+- **Qué hace solo.** Recibe, identifica a qué viene (servicio, cliente, otro tema), pregunta de a una cosa, ofrece el paquete que encaja y guarda todo en el expediente del contacto.
+- **En sombra:** cada respuesta queda en `/admin/cola`. Si la apruebas ahí, queda como ensayo: no sale. Sirve para ver qué contestaría.
+- **En activo:** los textos seguros salen solos. Los no seguros esperan en la cola, y al aprobarlos salen si no han pasado 24 horas desde el último mensaje de la persona.
+- **Cuándo te toca a ti.** Llega aviso al portal cuando: piden hablar contigo, alguien está molesto, escribe un cliente, alguien califica, insisten con otro tema, o el agente repitió lo mismo tres veces. En esos casos la conversación queda «en espera de una persona» y el agente ya no contesta ahí. Contesta tú desde WhatsApp Business o desde tu número personal.
+- **Otro tema** (Bruma, DJ, personal): los manda a neto@swells.mx. A la segunda dice que tú te comunicas desde tu número personal. A la tercera ya no contesta.
+- **BAJA.** Se despide una vez, entra a la lista de supresión y no se le vuelve a contestar.
+- **Precios.** Solo dice un precio si tú lo cargaste en *Piezas de oferta* y el texto `precio_con` está activo. Si no, ofrece mandarlo por escrito.
+- **Audios, fotos y archivos.** No los abre. Pide que lo escriban.
+- **Dónde ver a cada persona.** En el contacto: paso (llegó, calificado, cliente, otro tema), origen, código y expediente. Al calificar nace su oportunidad.
 
 ## Lista de supresión
 

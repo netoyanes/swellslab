@@ -29,13 +29,23 @@ export const secretoDeCuenta = (ctx: Ctx, nombre: string): string => (ctx.cuenta
 
 /**
  * Permiso para que un adaptador real escriba (enviar, publicar, gastar). Solo existe si el agente está en activo,
- * la corrida no es simulada y hay una fila aprobada, creada también en activo. Los adaptadores reales lo exigen.
+ * la corrida no es simulada y hay una fila aprobada, creada también en activo (o, solo en WhatsApp, un texto seguro del guion).
+ * Los adaptadores reales lo exigen.
  */
 export class Permiso {
   private constructor(public readonly aprobacion: string) {}
   static para(ctx: Ctx, apr: { id: string; estado: string; modo: string } | null | undefined): Permiso | null {
     if (!apr || ctx.simulado || ctx.modo !== "activo" || apr.estado !== "aprobada" || apr.modo !== "activo") return null;
     return new Permiso(apr.id);
+  }
+  /**
+   * La única excepción, autorizada por el dueño para WhatsApp: un texto del guion marcado como seguro.
+   * Lo que se aprueba es el texto, una vez. Pide lo mismo que lo demás: agente en activo y corrida real,
+   * y además que la lectura del mensaje no haya salido de datos de ejemplo.
+   */
+  static porGuion(ctx: Ctx, g: { clave: string; segura: boolean } | null | undefined): Permiso | null {
+    if (!g?.segura || ctx.agente !== "whatsapp" || ctx.simulado || ctx.modo !== "activo" || ctx.corrida.adaptadores.claude === "simulado") return null;
+    return new Permiso("guion:" + g.clave);
   }
 }
 export function exigir(p: Permiso | null | undefined): asserts p is Permiso {

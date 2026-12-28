@@ -118,6 +118,8 @@ Mi recomendación: empieza todo por la cola dos semanas para ver qué preguntan 
 
 ### Lo que construyo yo (en una sesión, mientras Meta verifica)
 
+> **Hecho**, salvo la pantalla de conexión de C7: se conecta con secretos. Detalle en `PENDIENTES.md`, sección «WhatsApp: decisiones y lo que falta».
+
 | # | Pieza | Comprobación |
 |---|---|---|
 | C1 | Migración: tablas y permisos para el canal WhatsApp, modo del agente en `crm.config_agentes` | Solo agrega; no cambia datos |

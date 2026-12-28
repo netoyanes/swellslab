@@ -51,4 +51,13 @@ export const TABLAS: Tabla[] = [
       { clave: 'inicio_en', etiqueta: 'Inicio', tipo: 'fecha' },
       { clave: 'notas', etiqueta: 'Notas', tipo: 'largo' },
     ] },
+  { tabla: 'whatsapp_guion', titulo: 'Guion de WhatsApp', ayuda: 'Lo único que el agente puede decir. Él elige cuál texto toca; no escribe nada por su cuenta. Un texto «seguro» sale solo cuando el agente está en activo; los demás esperan tu aprobación en la cola. Puedes usar {nombre}, {negocio}, {paquete} y {precio}. No cambies la clave: es como el agente encuentra el texto.',
+    nuevo: { activa: true, segura: false },
+    campos: [
+      { clave: 'clave', etiqueta: 'Clave' },
+      { clave: 'para_que', etiqueta: 'Cuándo se usa' },
+      { clave: 'texto', etiqueta: 'Texto', tipo: 'largo' },
+      { clave: 'segura', etiqueta: 'Seguro (sale solo)', tipo: 'si_no' },
+      { clave: 'activa', etiqueta: 'Activo', tipo: 'si_no' },
+    ] },
 ]

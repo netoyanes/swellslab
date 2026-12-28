@@ -1,0 +1,169 @@
+import { assert, como, correr, cuentaNueva, decidir as decidirCola, enCola, espiarFetch, igual, prueba, simular, sinError, sql } from "./ayuda.ts";
+import { decidir, type Estado, type Lectura, origenDe, recibir, reglas, rellenar, sinSensibles } from "../agentes/whatsapp.ts";
+import { ENTRADAS } from "../entradas.ts";
+import { hmac } from "../_shared/entorno.ts";
+
+const lectura = (x: Partial<Lectura> = {}): Lectura => ({ ruta: "servicio", molesto: false, pide_precio: false, pregunta_si_es_ia: false, paquete: "sin_dato", tema: "", datos: {}, ...x });
+const estado = (x: Partial<Estado> = {}): Estado => ({ exp: {}, paso: null, esCliente: false, primera: false, deAnuncio: false, precios: {}, minimo: 4, ...x });
+let n = 0;
+const aviso = (telefono: string, texto: string, extra: Record<string, unknown> = {}) => ({ object: "whatsapp_business_account", entry: [{ changes: [{ field: "messages", value: {
+  metadata: { phone_number_id: "999" }, contacts: [{ wa_id: telefono, profile: { name: "Perfil" } }],
+  messages: [{ id: `wamid.${Date.now()}.${n++}`, from: telefono, timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body: texto }, ...extra }] } }] }] });
+async function principal(prefijo: string) {
+  const c = await cuentaNueva(prefijo);
+  await sql`update crm.cuentas set principal = false where principal`; await sql`update crm.cuentas set principal = true where id = ${c.id}`;
+  Deno.env.set("WHATSAPP_NUMERO_ID", "999");
+  return c;
+}
+const soltar = async (id: string) => { for (const k of ["WHATSAPP_NUMERO_ID", "WHATSAPP_TOKEN", "ANTHROPIC_API_KEY", "META_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"]) Deno.env.delete(k); await sql`update crm.cuentas set principal = false where id = ${id}`; };
+const tel = () => `52155${String(Date.now()).slice(-6)}${n++}`.slice(0, 14);
+
+prueba("whatsapp: la corrida simulada termina sin error y deja en la cola cómo contestaría", async () => {
+  const c = await cuentaNueva("wa");
+  sinError(await simular("whatsapp", c));
+  const cola = await enCola(c, "whatsapp");
+  igual(cola.length, 3);
+  assert(cola.every((a) => a.modo === "simulado" && a.tipo === "whatsapp"));
+  assert(cola.some((a) => a.vista_previa.includes("neto@swells.mx")), "el otro tema se manda al correo");
+  igual((await sql`select count(*)::int as n from crm.contactos where cuenta_id = ${c.id}`)[0].n, 0, "en simulado no se crean personas:");
+});
+
+prueba("whatsapp: el guion decide — pregunta de a una, ofrece con cuatro datos, cierra y califica", () => {
+  let d = decidir(lectura({ datos: {} }), estado({ primera: true }));
+  igual(d.clave, "saludo_servicio");
+  d = decidir(lectura({ datos: { negocio: "Mariscos El Faro" } }), estado({ exp: d.exp, paso: "llego" }));
+  igual(d.clave, "pregunta_nombre");
+  d = decidir(lectura({ datos: { nombre: "Laura", ciudad: "Mazatlán" } }), estado({ exp: d.exp, paso: "llego" }));
+  igual(d.clave, "pregunta_como_vende");
+  d = decidir(lectura({ paquete: "corriente", datos: { como_vende: "WhatsApp", dolor: "no me doy abasto" } }), estado({ exp: d.exp, paso: "llego" }));
+  igual(d.clave, "oferta_corriente");
+  d = decidir(lectura({ ruta: "no_claro" }), estado({ exp: d.exp, paso: "llego" }));
+  igual([d.clave, d.paso, Boolean(d.avisar)], ["cierre", "calificado", true]);
+  igual(decidir(lectura(), estado({ exp: d.exp, paso: "calificado" })).espera, true, "después del cierre sigue una persona:");
+  return Promise.resolve();
+});
+
+prueba("whatsapp: otro tema va al correo, no se insiste, y el precio nunca lo inventa el agente", () => {
+  let d = decidir(lectura({ ruta: "otro_tema", tema: "contratar DJ" }), estado({ primera: true }));
+  igual([d.clave, d.paso], ["otro_tema", "otro_tema"]);
+  d = decidir(lectura({ ruta: "no_claro" }), estado({ exp: d.exp, paso: "otro_tema" }));
+  igual(d.clave, "otro_tema_insiste");
+  igual(decidir(lectura({ ruta: "otro_tema" }), estado({ exp: d.exp, paso: "otro_tema" })).clave, null, "a la tercera ya no contesta:");
+  igual(decidir(lectura({ pide_precio: true, paquete: "zarpe" }), estado()).clave, "precio_sin");
+  igual(decidir(lectura({ pide_precio: true, paquete: "zarpe" }), estado({ precios: { zarpe: "$1 al mes" } })).clave, "precio_con");
+  igual(decidir(lectura({ ruta: "pide_persona" }), estado()).espera, true);
+  igual(decidir(lectura(), estado({ esCliente: true })).clave, "cliente");
+  // Tres veces la misma pregunta: mejor una persona.
+  let e = decidir(lectura(), estado({ paso: "llego", exp: { negocio: "x" } }));
+  e = decidir(lectura(), estado({ paso: "llego", exp: e.exp }));
+  igual(decidir(lectura(), estado({ paso: "llego", exp: e.exp })).clave, "persona");
+  igual(rellenar("Listo, {nombre}. Propuesta para {negocio}.", { negocio: "El Faro" }), "Listo. Propuesta para El Faro.");
+  igual(origenDe(["Hola, vengo por ig-zarpe"], null), { origen: "pieza", codigo: "ig-zarpe", paquete: "zarpe" });
+  igual(origenDe(["hola"], { source_id: "123", headline: "Conoce Corriente" }), { origen: "anuncio", codigo: "anuncio-123", paquete: "corriente" });
+  igual(reglas("¿sigues tocando de DJ?").ruta, "otro_tema");
+  assert(!sinSensibles("mi tarjeta es 4242 4242 4242 4242").includes("4242"), "una tarjeta no se guarda");
+  return Promise.resolve();
+});
+
+prueba("whatsapp: en sombra llena el expediente y deja la respuesta en la cola; BAJA entra a supresión y no se le vuelve a contestar", async () => {
+  const c = await principal("wa");
+  try {
+    const t = tel();
+    igual((await recibir(aviso(t, "Hola, soy Laura. Tengo una panadería y quiero una tienda en línea, vengo por ig-zarpe"))).nuevos, 1);
+    igual((await recibir({ ...aviso(t, "x"), entry: [{ changes: [{ field: "messages", value: { metadata: { phone_number_id: "otro" }, messages: [{ id: "a", from: t, type: "text", text: { body: "x" } }] } }] }] })).nuevos, 0, "otro número se ignora:");
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    const [k] = await sql`select k.* from crm.contactos k join crm.identidades i on i.contacto_id = k.id where i.cuenta_id = ${c.id} and i.valor = ${t}`;
+    igual([k.paso, k.origen, k.codigo_origen, k.expediente.paquete, k.nombre], ["llego", "pieza", "ig-zarpe", "zarpe", "Laura"]);
+    const [m] = await sql`select atendido_en, direccion from crm.mensajes where cuenta_id = ${c.id}`;
+    assert(m.atendido_en && m.direccion === "entrante", "el respondedor de Instagram y Facebook no lo toma");
+    let cola = await enCola(c, "whatsapp");
+    igual(cola.length, 1);
+    igual(cola[0].modo, "simulado", "sin clave de Claude la fila entra como de ejemplo:");
+    // Un mensaje nuevo vence la respuesta anterior: nunca hay dos pendientes para la misma persona.
+    await recibir(aviso(t, "¿Cuánto cuesta?"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    cola = await enCola(c, "whatsapp");
+    igual(cola.map((a) => a.estado), ["vencida", "pendiente"]);
+    assert(cola[1].vista_previa.includes("propuesta") && !/\$\s?\d/.test(cola[1].vista_previa), "sin precio cargado no dice ningún precio");
+    await recibir(aviso(t, "BAJA"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    assert((await sql`select privado.suprimido(${c.id}, 'whatsapp', ${t}) as s`)[0].s, "quedó en la lista de supresión");
+    igual((await enCola(c, "whatsapp")).filter((a) => a.estado === "pendiente").length, 0);
+    await recibir(aviso(t, "Hola de nuevo"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    igual((await enCola(c, "whatsapp")).filter((a) => a.estado === "pendiente").length, 0, "a un suprimido no se le prepara nada:");
+    // Otra cuenta no ve nada de esta.
+    const otra = await cuentaNueva("wa-otra");
+    for (const tabla of ["whatsapp_entrantes", "whatsapp_guion"]) {
+      igual(await como(otra.usuario, async (s) => (await s.unsafe(`select count(*)::int as n from crm.${tabla} where cuenta_id = '${c.id}'`))[0].n), 0, `${tabla} de otra cuenta:`);
+    }
+  } finally { await soltar(c.id); }
+});
+
+prueba("whatsapp: la entrada rechaza una firma inválida y contesta la verificación de Meta", async () => {
+  const c = await principal("wa");
+  Deno.env.set("META_APP_SECRET", "secreto-de-prueba"); Deno.env.set("WHATSAPP_VERIFY_TOKEN", "mi-token");
+  try {
+    const entrada = ENTRADAS["/webhook-whatsapp"], url = "https://x.test/functions/v1/agentes/webhook-whatsapp", cuerpo = JSON.stringify(aviso(tel(), "Buenas tardes"));
+    igual((await entrada(new Request(url, { method: "POST", body: cuerpo, headers: { "x-hub-signature-256": "sha256=" + "0".repeat(64) } }))).status, 401);
+    igual((await entrada(new Request(url, { method: "POST", body: cuerpo }))).status, 401);
+    igual((await sql`select count(*)::int as n from crm.whatsapp_entrantes where cuenta_id = ${c.id}`)[0].n, 0, "un aviso falso no entra:");
+    const buena = await entrada(new Request(url, { method: "POST", body: cuerpo, headers: { "x-hub-signature-256": "sha256=" + await hmac("secreto-de-prueba", cuerpo) } }));
+    igual(buena.status, 200);
+    igual((await enCola(c, "whatsapp")).length, 1, "con firma buena se atiende:");
+    igual((await entrada(new Request(url + "?hub.mode=subscribe&hub.verify_token=otro&hub.challenge=123"))).status, 403);
+    igual(await (await entrada(new Request(url + "?hub.mode=subscribe&hub.verify_token=mi-token&hub.challenge=123"))).text(), "123");
+  } finally { await soltar(c.id); }
+});
+
+prueba("whatsapp: en sombra Meta no recibe nada; en activo sale solo lo seguro, lo demás espera aprobación y respeta las 24 horas", async () => {
+  const c = await principal("wa");
+  Deno.env.set("WHATSAPP_TOKEN", "token-falso"); Deno.env.set("ANTHROPIC_API_KEY", "sk-falsa");
+  let lee: Lectura = lectura({ ruta: "no_claro" });
+  const espia = espiarFetch((url) => url.includes("graph.facebook.com") ? new Response(JSON.stringify({ messages: [{ id: `wamid.salida.${n++}` }] }), { headers: { "content-type": "application/json" } })
+    : new Response(JSON.stringify({ id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text: JSON.stringify(lee) }],
+        stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 } }), { headers: { "content-type": "application/json" } }));
+  const aMeta = () => espia.llamadas.filter((l) => l.url.includes("graph.facebook.com"));
+  try {
+    const t = tel();
+    await recibir(aviso(t, "Buenas"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    let cola = await enCola(c, "whatsapp");
+    igual([cola.length, cola[0].modo, aMeta().length], [1, "sombra", 0], "en sombra va a la cola y Meta no recibe nada:");
+    // Aprobado en sombra: ensayo. Ni pasando a activo sale.
+    igual(await decidirCola(c, cola[0].id), { ok: true });
+    await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'activo')`;
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id, paso: "ejecutar" }));
+    igual(aMeta().length, 0, "lo aprobado en sombra no sale:");
+    // En activo, un texto seguro del guion sale solo y queda en la conversación.
+    lee = lectura({ ruta: "otro_tema", tema: "contratar DJ" });
+    await recibir(aviso(t, "¿Sigues de DJ?"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    igual(aMeta().length, 1);
+    assert(JSON.parse(aMeta()[0].cuerpo!).text.body.includes("neto@swells.mx") && JSON.parse(aMeta()[0].cuerpo!).to === t, "sale el texto del guion, a quien escribió");
+    igual((await sql`select count(*)::int as n from crm.mensajes where cuenta_id = ${c.id} and direccion = 'saliente' and estado = 'enviado'`)[0].n, 1);
+    // Un texto que no es seguro espera en la cola aunque el agente esté en activo.
+    await sql`update crm.whatsapp_guion set segura = false where cuenta_id = ${c.id} and clave = 'otro_tema_insiste'`;
+    await recibir(aviso(t, "Ándale, pásame su número"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    igual(aMeta().length, 1, "lo no seguro no sale solo:");
+    cola = (await enCola(c, "whatsapp")).filter((a) => a.estado === "pendiente");
+    igual([cola.length, cola[0].modo], [1, "activo"]);
+    igual(await decidirCola(c, cola[0].id), { ok: true });
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id, paso: "ejecutar", aprobacion: cola[0].id }));
+    igual(aMeta().length, 2, "aprobado en activo sí sale:");
+    // Pasadas 24 horas desde su último mensaje, ni aprobado sale.
+    const otro = tel();
+    lee = lectura({ ruta: "pide_persona" });
+    await sql`update crm.whatsapp_guion set segura = false where cuenta_id = ${c.id} and clave = 'persona'`;
+    await recibir(aviso(otro, "Quiero hablar con alguien"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    cola = (await enCola(c, "whatsapp")).filter((a) => a.estado === "pendiente");
+    await sql`update crm.conversaciones set ultimo_entrante_en = now() - interval '25 hours' where cuenta_id = ${c.id} and id_externo = ${otro}`;
+    igual(await decidirCola(c, cola[0].id), { ok: true });
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id, paso: "ejecutar", aprobacion: cola[0].id }));
+    igual(aMeta().length, 2, "fuera de la ventana no sale:");
+    assert((await enCola(c, "whatsapp")).find((a) => a.id === cola[0].id)!.resultado.fuera_de_ventana);
+    assert(aMeta().every((l) => !l.cuerpo!.includes("template")), "nunca una plantilla a un prospecto");
+  } finally { espia.soltar(); await soltar(c.id); await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'sombra')`; }
+});

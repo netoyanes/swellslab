@@ -11,6 +11,7 @@ Qué quedó simulado, qué decisiones conservadoras se tomaron y qué hay que pr
 - **Falta desplegar la función `agentes`.** La herramienta de Supabase pide tu confirmación para desplegar. Mientras no esté, «Correr en simulado» del portal y las tareas programadas no hacen nada (el reloj está apagado de todos modos).
 - **Falta publicar el portal.** Las pantallas `/admin`, `/admin/cola` y `/admin/agentes` están en la rama `claude/pensive-goodall-2mmsq8`. No se abrió solicitud de cambios porque no la pediste.
 - Los agentes 1 y 2 y su función `crm` no se tocaron ni se volvieron a desplegar.
+- **Agente de WhatsApp (agregado después):** construido, en sombra, con su migración ya aplicada (`20261226100000_agente_whatsapp`, solo agrega). Con él son 36 pruebas. Vive en la función `agentes`, así que tampoco corre hasta que se despliegue.
 
 ## Qué quedó simulado
 
@@ -125,6 +126,27 @@ Regla general: una semana en sombra con el reloj encendido, revisando la cola a 
 - [ ] Cada anuncio con su código de origen en el nombre.
 - [ ] Una semana en sombra: el gasto y las conversaciones coinciden con el Administrador de anuncios.
 - [ ] Aprueba primero una pausa de un anuncio y confirma en Meta que se pausó.
+
+**WhatsApp**
+- [ ] Número dado de alta en WhatsApp Cloud API y negocio verificado en Meta.
+- [ ] Los cuatro secretos cargados y la dirección verificada en Meta (ver `CONECTORES.md`, punto 9).
+- [ ] Lee los 24 textos del guion y deja *Seguro* solo en los que firmas.
+- [ ] Una semana en sombra: revisa en la cola que la ruta y el texto elegido sean los correctos.
+- [ ] Prueba desde otro teléfono: servicio, otro tema, BAJA, un audio y «quiero hablar con alguien».
+- [ ] Carga precios en *Piezas de oferta* solo si quieres que los diga.
+
+## WhatsApp: decisiones y lo que falta
+
+- **Excepción a la regla 2, autorizada por ti:** con el agente en activo, un texto del guion marcado *Seguro* sale sin fila aprobada. Nada más sale así. Lo que se aprueba es el texto, una vez.
+- **El modelo no redacta.** Solo lee el mensaje y dice a qué viene y qué datos dio. La respuesta es un texto tuyo, elegido por reglas fijas. Es la opción más conservadora: no puede inventar precios ni promesas.
+- **Si falta la clave de Claude**, la lectura es por palabras clave y entonces nada sale solo, ni en activo.
+- **Guion aparte de `crm.fichas`.** Las fichas seguras ya las usa el agente 1 para contestar solo en Instagram y Facebook. No las mezclé para no cambiarle el comportamiento.
+- **Los mensajes de WhatsApp entran al CRM ya marcados como atendidos**, para que el respondedor de Instagram y Facebook no los tome.
+- **Tu correo aparece en el texto `otro_tema`** porque tú lo pediste. Es el único lugar.
+- **No da tu número personal.** Solo dice que tú te comunicas desde él.
+- **Simulado:** la corrida simulada no crea contactos; deja tres respuestas de ejemplo en la cola.
+- **Falta construir:** pantalla de conexión (hoy es por secretos), tablero del embudo en cinco columnas, motivo obligatorio al perder, avisos de trato detenido, seguimiento después de 24 horas (requiere plantillas aprobadas y tu permiso) y contestar desde el portal cuando la conversación está en espera de una persona.
+- **Campañas de 0 a 100:** no construido. Contradice el diseño actual del agente 8 (no crea campañas, tope de 3,000 pesos). Espera tu decisión de presupuesto.
 
 ## Deuda técnica menor
 

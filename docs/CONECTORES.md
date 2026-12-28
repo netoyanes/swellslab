@@ -109,12 +109,27 @@ Qué hay que conectar para que los agentes 3 a 9 trabajen con datos reales, paso
 - **Cómo verificar.** Tras una corrida de Diseño con el reloj encendido, el resultado dice `tokens: figma`. Si dice `provisional`, se usaron los del código.
 - **Costo.** Sin costo adicional. El token caduca en la fecha que elijas al crearlo.
 
-## 9. WhatsApp Cloud API — pendiente
+## 9. WhatsApp Cloud API
 
-- **Para qué servirá.** Avisos del jefe de turno por WhatsApp.
-- **Estado.** **Pendiente.** Ningún agente lo usa hoy. Hay un adaptador simulado listo y dos nombres de secreto reservados: `WHATSAPP_TOKEN` y `WHATSAPP_NUMERO_ID`.
-- **Qué pedirá.** Un número dedicado, verificación del negocio en Meta y plantillas aprobadas. Duración y costo: desconocidos.
-- **Regla que no cambia.** Ningún primer mensaje en frío por WhatsApp, con o sin esta conexión.
+- **Para qué sirve.** Recibir los mensajes de quien te escribe y contestarle dentro de las 24 horas siguientes a su último mensaje. Lo usa el agente de WhatsApp. También queda listo para los avisos del jefe de turno.
+- **Estado.** **Simulado.** El agente está construido y en sombra. Sin los secretos, prepara respuestas de ejemplo y nada sale.
+- **Qué necesitas en Meta.** Un número que no esté en la app de WhatsApp del teléfono (o migrarlo), el negocio verificado, y en tu app de Meta el producto *WhatsApp* con un token permanente de usuario del sistema con permiso `whatsapp_business_messaging`.
+- **Secretos** (Supabase → *Edge Functions* → *Secrets*):
+
+| Secreto | De dónde sale |
+|---|---|
+| `WHATSAPP_TOKEN` | Token permanente del usuario del sistema |
+| `WHATSAPP_NUMERO_ID` | *WhatsApp* → *Configuración de la API* → «Identificador del número de teléfono» (no es el número) |
+| `WHATSAPP_VERIFY_TOKEN` | Una frase que inventas tú. La misma se escribe en Meta al dar de alta la dirección |
+| `META_APP_SECRET` | *Configuración de la app* → *Básica* → «Clave secreta de la app». Con ella se comprueba que cada aviso viene de Meta |
+
+- **Dirección para Meta.** En *WhatsApp* → *Configuración* → *Webhook*:
+  - URL: `https://lrbmsqihunpvtcwkqplz.supabase.co/functions/v1/agentes/webhook-whatsapp`
+  - Token de verificación: el mismo de `WHATSAPP_VERIFY_TOKEN`
+  - Suscríbete solo al campo `messages`.
+- **Cómo verificar.** 1) Al guardar la dirección, Meta la marca como verificada. 2) Escríbele al número desde otro teléfono: en menos de un minuto aparece una fila de WhatsApp en `/admin/cola` con la respuesta propuesta. 3) `/salud` muestra `whatsapp: listo`.
+- **Costo.** Contestar dentro de las 24 horas no tiene cargo de Meta según su política vigente; confírmalo en tu cuenta. Las plantillas sí se cobran, y este agente no manda plantillas a prospectos.
+- **Reglas que no cambian.** Ningún primer mensaje en frío. Fuera de las 24 horas no sale nada, ni aprobado. No hay pantalla de conexión: se conecta con los secretos.
 
 ---
 
@@ -130,6 +145,6 @@ Qué hay que conectar para que los agentes 3 a 9 trabajen con datos reales, paso
 | LinkedIn | Simulado | 7 | 4 |
 | Meta Marketing API | Simulado | 8 | 5 |
 | Proveedor de imágenes | Simulado (láminas tipográficas) | 6 | 6 |
-| WhatsApp Cloud API | Pendiente | 9 (más adelante) | 7 |
+| WhatsApp Cloud API | Simulado | WhatsApp (y avisos del 9, más adelante) | 2, junto con el correo: la verificación de Meta tarda |
 
 El correo va antes que Places porque el dominio tarda en verificarse y conviene que acumule historial antes del primer envío.

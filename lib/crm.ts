@@ -53,11 +53,11 @@ export function hace(v?: string | null): string {
 // ───── agentes y cola ─────
 export const AGENTE: Record<string, string> = {
   mensajes: 'Mensajes', publicador: 'Publicador', radar: 'Radar', correo: 'Correo', noticias: 'Noticias',
-  diseno: 'Diseño', linkedin: 'LinkedIn', anuncios: 'Anuncios', jefe: 'Jefe de turno',
+  diseno: 'Diseño', linkedin: 'LinkedIn', anuncios: 'Anuncios', jefe: 'Jefe de turno', whatsapp: 'WhatsApp',
 }
 export const TIPO_COLA: Record<string, string> = {
   respuesta: 'Respuesta', publicacion: 'Publicación', prospecto: 'Prospecto', correo: 'Correo', noticia: 'Noticia', diseno: 'Diseño',
-  linkedin: 'LinkedIn', anuncio: 'Anuncio', reporte: 'Reporte', referido: 'Referido',
+  linkedin: 'LinkedIn', anuncio: 'Anuncio', reporte: 'Reporte', referido: 'Referido', whatsapp: 'WhatsApp',
 }
 export const MODO: Record<string, string> = { apagado: 'Apagado', sombra: 'Sombra', activo: 'Activo', simulado: 'Simulado' }
 export const ESTADO_COLA: Record<string, string> = { pendiente: 'Pendiente', aprobada: 'Aprobada', rechazada: 'Descartada', vencida: 'Vencida' }
