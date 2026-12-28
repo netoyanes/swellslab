@@ -49,6 +49,7 @@ export function CrmMarco({ children }: { children: React.ReactNode }) {
   const elegir = (nuevo: string) => { setId(nuevo); window.localStorage.setItem('crm_cuenta', nuevo) }
   const seccion = seccionActiva(pathname)
   const titulo = pathname === '/studio' ? saludo() : seccion?.label ?? 'Swells'
+  // (las páginas de /admin usan este mismo marco)
 
   return (
     <Ctx.Provider value={{ cuentas, cuenta, elegir, recargar: cargar, listo }}>

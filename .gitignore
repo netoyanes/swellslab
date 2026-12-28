@@ -6,3 +6,6 @@ out/
 build/
 *.tsbuildinfo
 .DS_Store
+
+# Archivos temporales de la herramienta de Supabase
+supabase/.temp/

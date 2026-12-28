@@ -40,7 +40,8 @@ export async function middleware(request: NextRequest) {
       pathname.startsWith('/api/stripe/')
     ) return res
 
-    const isStudio = pathname.startsWith('/studio')
+    const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+    const isStudio = pathname.startsWith('/studio') || isAdmin
     const isClient = pathname.startsWith('/c/')
 
     if ((isStudio || isClient) && !user) {
@@ -66,7 +67,7 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(url)
       }
       if (!isStudio) return res
-      if (GUARDADAS.includes(pathname.split('/')[2] ?? '')) {
+      if (!isAdmin && GUARDADAS.includes(pathname.split('/')[2] ?? '')) {
         const url = request.nextUrl.clone()
         url.pathname = '/studio'
         url.search = ''
@@ -81,7 +82,7 @@ export async function middleware(request: NextRequest) {
   } catch {
     // If the session can't be checked, private areas stay closed.
     const { pathname } = request.nextUrl
-    if (pathname.startsWith('/studio') || pathname.startsWith('/c/')) {
+    if (pathname.startsWith('/studio') || pathname.startsWith('/admin') || pathname.startsWith('/c/')) {
       const url = request.nextUrl.clone()
       url.pathname = '/login'
       url.search = ''

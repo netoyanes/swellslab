@@ -1,0 +1,208 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Serif;src:url(../../supabase/functions/agentes/diseno/fuentes/InstrumentSerif-Regular.ttf)}@font-face{font-family:Geist;src:url(../../supabase/functions/agentes/diseno/fuentes/Geist-Regular.ttf)}@font-face{font-family:Geist;src:url(../../supabase/functions/agentes/diseno/fuentes/Geist-SemiBold.ttf);font-weight:600}@font-face{font-family:Mono;src:url(../../supabase/functions/agentes/diseno/fuentes/DMMono-Medium.ttf)}
+@page{size:Letter;margin:.6in .65in}*{box-sizing:border-box}html{background:#FBF8F2}body{margin:0;font-family:Geist;color:#0A1A1F;font-size:11.5px;line-height:1.45}
+h1{font-family:Serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 8px}h2{font-family:Serif;font-weight:400;font-size:21px;margin:22px 0 8px;padding-top:10px;border-top:2px solid #0F3B46;break-after:avoid}
+p{margin:6px 0}strong{font-weight:600}code{font-family:Mono;font-size:9.6px;background:#DDEBE6;padding:1px 4px;border-radius:3px;word-break:break-all}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.6px;break-inside:avoid}th{text-align:left;font-family:Mono;font-weight:500;text-transform:uppercase;letter-spacing:.08em;font-size:8.4px;color:#56676C;border-bottom:1px solid #0A1A1F;padding:4px 6px}td{border-bottom:1px solid #E2DACB;padding:5px 6px;vertical-align:top}
+ul,ol{margin:6px 0;padding-left:20px}li{margin:4px 0;break-inside:avoid}li:has(>.c){list-style:none;margin-left:-20px;padding-left:24px;position:relative}.c{position:absolute;left:0;top:1px;width:13px;height:13px;border:1.5px solid #0F3B46;border-radius:3px;background:#fff}
+hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
+</style><h1>Conectar todo y arrancar hoy</h1>
+<p>Lista de pasos con casillas, hecha el 28 de diciembre de 2026.</p>
+<p><strong>Todo vive en un solo lugar: el proyecto <code>swells-propuestas</code> de Supabase y el portal <code>portal.swells.mx</code>.</strong> Esta lista no usa ningún otro proyecto, repositorio ni agente.</p>
+<h2>Por qué te dijeron «espérate» con WhatsApp</h2>
+<p>En «Swells CRM fase 1» preguntaste dos veces cómo conectar WhatsApp. La respuesta fue que no lo conectaras todavía, por dos razones:</p>
+<ol>
+<li><strong>No estaba construido.</strong> El sistema solo atendía Instagram y Facebook. Un mensaje de WhatsApp habría quedado guardado con error.</li>
+<li><strong>Faltaba un número dedicado.</strong> Uno que no esté en la app de WhatsApp del teléfono.</li>
+</ol>
+<p>La primera razón <strong>ya no aplica</strong>: el agente de WhatsApp se construyó en esta conversación y ya está desplegado, en sombra. La segunda <strong>sigue siendo tu único freno</strong>.</p>
+<p>Tres cosas cambiaron respecto a lo que te dijeron allá. Apúntalas, porque si sigues las instrucciones viejas no va a funcionar:</p>
+<table>
+<thead>
+<tr>
+<th>Te dijeron allá</th>
+<th>Lo correcto hoy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WhatsApp usará la misma dirección que Instagram y Facebook (<code>…/crm/meta-entrada</code>)</td>
+<td>Usa <strong>otra</strong> dirección: <code>…/agentes/webhook-whatsapp</code></td>
+</tr>
+<tr>
+<td>Usará el secreto <code>META_VERIFY_TOKEN</code></td>
+<td>Usa un secreto propio: <code>WHATSAPP_VERIFY_TOKEN</code>. Puedes escribir la misma frase</td>
+</tr>
+<tr>
+<td>Se conectará desde la pantalla Conexiones</td>
+<td>Se conecta con secretos en Supabase. No hay botón en Conexiones</td>
+</tr>
+</tbody></table>
+<h2>Dónde estás hoy</h2>
+<table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App de Meta «Swells CRM»</td>
+<td>Creada. Ya le agregaste el caso de uso de WhatsApp</td>
+</tr>
+<tr>
+<td>Facebook «Swells MX» e Instagram «@swells.mx»</td>
+<td>Conectados y activos</td>
+</tr>
+<tr>
+<td>Figma</td>
+<td>Conectado y activo</td>
+</tr>
+<tr>
+<td>Clave de Claude</td>
+<td>Cargada</td>
+</tr>
+<tr>
+<td><code>META_APP_SECRET</code></td>
+<td>Ya está en Supabase. WhatsApp usa el mismo. <strong>No lo toques</strong></td>
+</tr>
+<tr>
+<td>Función <code>agentes</code> (agentes 3 a 9 y WhatsApp)</td>
+<td>Desplegada hoy. Ocho agentes en sombra. Reloj apagado</td>
+</tr>
+<tr>
+<td>Pantallas <code>/admin</code>, <code>/admin/cola</code>, <code>/admin/agentes</code></td>
+<td><strong>No publicadas.</strong> Están en una rama. Sin ellas no ves la cola</td>
+</tr>
+<tr>
+<td>Fichas del asistente de Instagram y Facebook</td>
+<td><strong>0.</strong> Sin fichas, todo mensaje pasa a una persona</td>
+</tr>
+<tr>
+<td>Búsquedas del radar</td>
+<td><strong>0.</strong> El radar no tiene qué buscar</td>
+</tr>
+<tr>
+<td>Piezas de oferta (precios)</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Bitácora</td>
+<td><strong>0.</strong> Sin bitácora no hay borradores de LinkedIn</td>
+</tr>
+<tr>
+<td>Temas de noticias</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Publicaciones esperando tu aprobación</td>
+<td>28, en <code>/studio/crm/aprobaciones</code></td>
+</tr>
+<tr>
+<td>WhatsApp, correo, Places, LinkedIn, anuncios, imágenes</td>
+<td>Simulados: faltan sus secretos</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Bloque 1 · Publicar el portal y cerrar dos puertas (30 minutos)</h2>
+<p>Sin este bloque no puedes ver ni aprobar nada de los agentes nuevos.</p>
+<ul>
+<li><span class="c"></span> <strong>Publicar las pantallas de los agentes.</strong> La solicitud de cambios 1 de <code>swellslab</code> ya está abierta. Revisa la vista previa y pulsa <em>Merge</em>; Vercel publica solo.</li>
+<li><span class="c"></span> Entra a <code>https://portal.swells.mx/admin/agentes</code> y confirma que ves los ocho agentes en <strong>sombra</strong> y el reloj <strong>apagado</strong>.</li>
+<li><span class="c"></span> <strong>Vuelve privado el repositorio <code>swellslab</code>.</strong> Hoy es público. GitHub → <em>Settings</em> → <em>General</em> → <em>Danger Zone</em> → <em>Change visibility</em>.</li>
+<li><span class="c"></span> <strong>Cambia la llave del conector «Portal de Swells».</strong> En <code>/studio/crm/conexiones</code> crea una nueva y da de baja la actual. La actual viaja en la dirección y aparece en los registros.</li>
+</ul>
+<h2>Bloque 2 · WhatsApp (una hora si ya tienes el número)</h2>
+<p><strong>El número</strong></p>
+<ul>
+<li><span class="c"></span> Tengo un número que <strong>no</strong> está en WhatsApp ni en WhatsApp Business del teléfono. Si usas tu número actual, deja de funcionar en el celular.</li>
+<li><span class="c"></span> Si hoy no tengo número: sigo con el <strong>número de prueba</strong> que da Meta. Sirve para probar todo con hasta cinco teléfonos tuyos.</li>
+</ul>
+<p><strong>En Meta</strong></p>
+<ul>
+<li><span class="c"></span> developers.facebook.com → app <strong>Swells CRM</strong> → <em>WhatsApp</em> → <em>Configuración de la API</em>. Uso el portafolio de negocio de Swells.</li>
+<li><span class="c"></span> Agrego el número y lo verifico por SMS o llamada.</li>
+<li><span class="c"></span> Copio el <strong>Identificador del número de teléfono</strong>. Es un número largo; no es el teléfono.</li>
+<li><span class="c"></span> Agrego un método de pago a la cuenta de WhatsApp.</li>
+<li><span class="c"></span> business.facebook.com → <em>Configuración</em> → <em>Usuarios del sistema</em> → creo uno con rol de administrador.</li>
+<li><span class="c"></span> Le asigno la app Swells CRM y la cuenta de WhatsApp, con control total.</li>
+<li><span class="c"></span> Genero un token <strong>sin vencimiento</strong> con los permisos <code>whatsapp_business_messaging</code> y <code>whatsapp_business_management</code>. Lo copio una sola vez.</li>
+</ul>
+<p><strong>En Supabase</strong> (proyecto <code>swells-propuestas</code> → <em>Edge Functions</em> → <em>Secrets</em>)</p>
+<ul>
+<li><span class="c"></span> <code>WHATSAPP_TOKEN</code> = el token del usuario del sistema.</li>
+<li><span class="c"></span> <code>WHATSAPP_NUMERO_ID</code> = el identificador del número. <strong>Ojo:</strong> el valor es el número largo, no el nombre del secreto ni el teléfono.</li>
+<li><span class="c"></span> <code>WHATSAPP_VERIFY_TOKEN</code> = una frase tuya. Puede ser la misma de <code>META_VERIFY_TOKEN</code>.</li>
+<li><span class="c"></span> <code>META_APP_SECRET</code>: ya está. No lo cambio.</li>
+</ul>
+<p><strong>De vuelta en Meta</strong></p>
+<ul>
+<li><span class="c"></span> <em>WhatsApp</em> → <em>Configuración</em> → <em>Webhook</em> → <em>Editar</em>.</li>
+<li><span class="c"></span> URL: <code>https://lrbmsqihunpvtcwkqplz.supabase.co/functions/v1/agentes/webhook-whatsapp</code></li>
+<li><span class="c"></span> Token de verificación: la frase de <code>WHATSAPP_VERIFY_TOKEN</code>. Meta debe marcarla como verificada.</li>
+<li><span class="c"></span> Me suscribo <strong>solo</strong> al campo <code>messages</code>.</li>
+<li><span class="c"></span> No toco los webhooks de Messenger, Página e Instagram. Esos siguen en <code>…/crm/meta-entrada</code>.</li>
+</ul>
+<p><strong>Prueba</strong></p>
+<ul>
+<li><span class="c"></span> Abro <code>https://lrbmsqihunpvtcwkqplz.supabase.co/functions/v1/agentes/salud</code> y dice <code>&quot;whatsapp&quot;:&quot;listo&quot;</code>.</li>
+<li><span class="c"></span> Desde otro teléfono escribo «Hola, tengo una panadería y quiero vender en línea».</li>
+<li><span class="c"></span> En menos de un minuto aparece una fila de WhatsApp en <code>/admin/cola</code> con la respuesta propuesta. <strong>No sale nada:</strong> el agente está en sombra.</li>
+<li><span class="c"></span> Pruebo también: «¿sigues de DJ?», «quiero hablar con alguien», un audio y «BAJA» (con un número que no me importe: quien pide baja no vuelve a recibir respuesta).</li>
+</ul>
+<p><strong>Si el mensaje no llega a la cola</strong></p>
+<ul>
+<li><span class="c"></span> Reviso que el secreto <code>WHATSAPP_NUMERO_ID</code> sea el identificador y no el teléfono.</li>
+<li><span class="c"></span> Reviso que el webhook esté suscrito a <code>messages</code> en el producto WhatsApp, no en Página.</li>
+<li><span class="c"></span> Si llegan los mensajes de mis teléfonos pero no los de otras personas: la app está sin publicar. Hay que pasarla a modo activo. No lo he confirmado con tu app.</li>
+</ul>
+<p>WhatsApp funciona con el reloj apagado: Meta avisa y el agente atiende en el momento.</p>
+<h2>Bloque 3 · Cargar lo que solo tú sabes (una tarde)</h2>
+<p>Los agentes no inventan. Sin esto corren vacíos.</p>
+<ul>
+<li><span class="c"></span> <strong>Guion de WhatsApp</strong> (<code>/admin/agentes</code>): leo los 24 textos. Dejo <em>Seguro</em> solo en los que firmo.</li>
+<li><span class="c"></span> <strong>Fichas del asistente</strong> (<code>/studio/crm/conexiones</code>): cargo al menos una por paquete. Hoy hay cero. Si quieres, pásamelas antes y las reviso.</li>
+<li><span class="c"></span> <strong>Piezas de oferta</strong> (<code>/admin/agentes</code>): una por paquete, con el precio escrito por mí. Mi propuesta de precios sigue esperando tu visto bueno.</li>
+<li><span class="c"></span> <strong>Búsquedas del radar</strong>: de 5 a 10 pares de giro y zona. Ejemplo: «hotel boutique» en «Centro Histórico, Mazatlán».</li>
+<li><span class="c"></span> <strong>Temas de noticias</strong>: reviso los 2 que hay y agrego los que falten.</li>
+<li><span class="c"></span> <strong>Bitácora</strong> (<code>/admin</code>): anoto lo de esta semana. De aquí sale LinkedIn.</li>
+<li><span class="c"></span> <strong>Proyectos</strong>: mis clientes actuales y su estado.</li>
+<li><span class="c"></span> <strong>Publicaciones</strong>: reviso las 28 que esperan en <code>/studio/crm/aprobaciones</code>.</li>
+</ul>
+<h2>Bloque 4 · Los demás conectores, en este orden</h2>
+<p>El detalle de cada uno está en <code>docs/CONECTORES.md</code>. Empieza hoy los que tardan por verificación.</p>
+<ul>
+<li><span class="c"></span> <strong>Correo (Resend y DNS)</strong> — punto 3. <em>Empieza hoy:</em> el dominio tarda en verificarse y debe acumular historial. Agentes 4 y 9.</li>
+<li><span class="c"></span> <strong>Google Places</strong> — punto 2. Diez minutos. Agente 3.</li>
+<li><span class="c"></span> <strong>LinkedIn</strong> — punto 6. Pide revisión de la app; puede tardar días. Agente 7.</li>
+<li><span class="c"></span> <strong>Meta Marketing API</strong> — punto 5. Antes, pon el límite de gasto de la cuenta en 3,000 pesos dentro de Meta. Agente 8.</li>
+<li><span class="c"></span> <strong>Imágenes</strong> — punto 7. Opcional: sin él, Diseño hace láminas tipográficas. Agente 6.</li>
+<li><span class="c"></span> Después de cada uno, <code>/salud</code> lo muestra como <code>listo</code>.</li>
+</ul>
+<h2>Bloque 5 · Encender</h2>
+<ul>
+<li><span class="c"></span> En <code>/admin/agentes</code> pulso «Correr en simulado» en cada agente y veo filas de ejemplo en la cola.</li>
+<li><span class="c"></span> Pulso «Borrar datos de corridas simuladas».</li>
+<li><span class="c"></span> <strong>Enciendo el reloj.</strong> Todos siguen en sombra: trabajan y dejan todo en la cola, sin enviar ni publicar. Leer con Claude y Places sí cuesta.</li>
+<li><span class="c"></span> Una semana revisando la cola cada mañana. Apruebo, edito o descarto para ver qué harían.</li>
+<li><span class="c"></span> Paso a <strong>activo</strong> uno por semana, con su lista de <code>docs/PENDIENTES.md</code>. Orden sugerido: WhatsApp, Diseño y publicación, Correo, LinkedIn, Radar, Anuncios.</li>
+</ul>
+<hr>
+<h2>Qué sí opera hoy mismo y qué no</h2>
+<p><strong>Hoy, al terminar los bloques 1 a 3:</strong></p>
+<ul>
+<li>Instagram y Facebook: el asistente ya recibe. Con fichas cargadas, propone o contesta.</li>
+<li>Publicación: las 28 piezas en espera salen cuando las apruebes.</li>
+<li>WhatsApp: recibe, identifica, llena el expediente y te deja la respuesta en la cola.</li>
+<li>Radar, Noticias, Diseño, LinkedIn y Jefe de turno: trabajan en sombra con el reloj encendido. El radar necesita Places para buscar de verdad.</li>
+</ul>
+<p><strong>Hoy no:</strong></p>
+<ul>
+<li>Correo en frío: el dominio debe verificarse y calentar. Días.</li>
+<li>Anuncios y LinkedIn automáticos: dependen de revisiones de Meta y LinkedIn.</li>
+<li>Ningún agente en activo el primer día. La semana en sombra es la prueba.</li>
+</ul>
+<h2>Dos avisos</h2>
+<ol>
+<li><strong>WhatsApp no prospecta en frío.</strong> Este sistema no manda primeros mensajes por WhatsApp: es tu regla 3 y arriesga el número. WhatsApp contesta a quien te escribe; los anuncios y las piezas traen a esa gente.</li>
+<li><strong>Campañas de 0 a 100.</strong> Siguen sin construir. Esperan tu decisión de presupuesto.</li>
+</ol>

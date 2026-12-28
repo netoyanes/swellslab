@@ -12,11 +12,13 @@ export const SECCIONES = [
   { label: 'Hoy', href: '/studio', exact: true },
   { label: 'Oportunidades', href: '/studio/crm', exact: true, tambien: '/studio/crm/oportunidades' },
   { label: 'Bandeja', href: '/studio/crm/bandeja' },
-  { label: 'Aprobaciones', href: '/studio/crm/aprobaciones' },
+  { label: 'Cola', href: '/admin/cola' },
   { label: 'Publicar', href: '/studio/crm/publicar' },
   { label: 'Resultados', href: '/studio/crm/resultados' },
   { label: 'Contactos', href: '/studio/crm/contactos' },
   { label: 'Conexiones', href: '/studio/crm/conexiones' },
+  { label: 'Agentes', href: '/admin/agentes' },
+  { label: 'Bitácora', href: '/admin', exact: true },
 ] as const
 
 export const seccionActiva = (pathname: string) =>
