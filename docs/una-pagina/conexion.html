@@ -7,7 +7,8 @@ table{border-collapse:collapse;width:100%;margin:8px 0;font-size:10.6px;break-in
 ul,ol{margin:6px 0;padding-left:20px}li{margin:4px 0;break-inside:avoid}li:has(>.c){list-style:none;margin-left:-20px;padding-left:24px;position:relative}.c{position:absolute;left:0;top:1px;width:13px;height:13px;border:1.5px solid #0F3B46;border-radius:3px;background:#fff}
 hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
 </style><h1>Conectar todo y arrancar hoy</h1>
-<p>Lista de pasos con casillas. Hecha el 28 de diciembre de 2026, después de revisar tus otras conversaciones («Swells CRM fase 1», «Agente WhatsApp Swells», «Portal de propuestas», «Mantenimiento semanal» y «Radar de prospectos») y el estado real del proyecto <code>swells-propuestas</code>.</p>
+<p>Lista de pasos con casillas, hecha el 28 de diciembre de 2026.</p>
+<p><strong>Todo vive en un solo lugar: el proyecto <code>swells-propuestas</code> de Supabase y el portal <code>portal.swells.mx</code>.</strong> Esta lista no usa ningún otro proyecto, repositorio ni agente.</p>
 <h2>Por qué te dijeron «espérate» con WhatsApp</h2>
 <p>En «Swells CRM fase 1» preguntaste dos veces cómo conectar WhatsApp. La respuesta fue que no lo conectaras todavía, por dos razones:</p>
 <ol>
@@ -34,31 +35,6 @@ hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
 <tr>
 <td>Se conectará desde la pantalla Conexiones</td>
 <td>Se conecta con secretos en Supabase. No hay botón en Conexiones</td>
-</tr>
-</tbody></table>
-<p><strong>Tienes tres agentes de WhatsApp escritos. Usa solo uno.</strong> Un número acepta una sola dirección.</p>
-<table>
-<thead>
-<tr>
-<th>Agente</th>
-<th>Dónde vive</th>
-<th>Úsalo</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>El de esta conversación</td>
-<td><code>swellslab</code>, proyecto <code>swells-propuestas</code>, junto a tu CRM y tu conexión de Meta</td>
-<td><strong>Sí</strong></td>
-</tr>
-<tr>
-<td>«Agente WhatsApp Swells» (taller, boletos, BanxPay)</td>
-<td><code>swellsmx</code>, rama aparte, nunca desplegado</td>
-<td>No. Si quieres vender boletos del taller por WhatsApp, se pasan sus flujos a este</td>
-</tr>
-<tr>
-<td>El de Banx</td>
-<td>Otro negocio, otro proyecto</td>
-<td>No. No se mezcla</td>
 </tr>
 </tbody></table>
 <h2>Dónde estás hoy</h2>
@@ -130,13 +106,12 @@ hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
 <h2>Bloque 1 · Publicar el portal y cerrar dos puertas (30 minutos)</h2>
 <p>Sin este bloque no puedes ver ni aprobar nada de los agentes nuevos.</p>
 <ul>
-<li><span class="c"></span> <strong>Publicar las pantallas de los agentes.</strong> Pídeme «abre la solicitud de cambios» en esta conversación. Yo la abro; tú la apruebas y Vercel publica.</li>
+<li><span class="c"></span> <strong>Publicar las pantallas de los agentes.</strong> La solicitud de cambios 1 de <code>swellslab</code> ya está abierta. Revisa la vista previa y pulsa <em>Merge</em>; Vercel publica solo.</li>
 <li><span class="c"></span> Entra a <code>https://portal.swells.mx/admin/agentes</code> y confirma que ves los ocho agentes en <strong>sombra</strong> y el reloj <strong>apagado</strong>.</li>
-<li><span class="c"></span> <strong>Vuelve privado el repositorio <code>swellslab</code>.</strong> Hoy es público. GitHub → <em>Settings</em> → <em>General</em> → <em>Danger Zone</em> → <em>Change visibility</em>. (Lo encontró «Mantenimiento semanal».)</li>
-<li><span class="c"></span> <strong>Cambia la llave del conector «Portal de Swells».</strong> En <code>/studio/crm/conexiones</code> crea una nueva y da de baja la actual. La actual viaja en la dirección y aparece en los registros. Luego avisa en «Mantenimiento semanal», que está detenida esperando eso.</li>
+<li><span class="c"></span> <strong>Vuelve privado el repositorio <code>swellslab</code>.</strong> Hoy es público. GitHub → <em>Settings</em> → <em>General</em> → <em>Danger Zone</em> → <em>Change visibility</em>.</li>
+<li><span class="c"></span> <strong>Cambia la llave del conector «Portal de Swells».</strong> En <code>/studio/crm/conexiones</code> crea una nueva y da de baja la actual. La actual viaja en la dirección y aparece en los registros.</li>
 </ul>
 <h2>Bloque 2 · WhatsApp (una hora si ya tienes el número)</h2>
-<p>Ya lo hiciste una vez para Banx, el 23 de diciembre. Es el mismo camino.</p>
 <p><strong>El número</strong></p>
 <ul>
 <li><span class="c"></span> Tengo un número que <strong>no</strong> está en WhatsApp ni en WhatsApp Business del teléfono. Si usas tu número actual, deja de funcionar en el celular.</li>
@@ -144,7 +119,7 @@ hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
 </ul>
 <p><strong>En Meta</strong></p>
 <ul>
-<li><span class="c"></span> developers.facebook.com → app <strong>Swells CRM</strong> → <em>WhatsApp</em> → <em>Configuración de la API</em>. Uso el negocio de Swells, <strong>no el de Banx</strong>.</li>
+<li><span class="c"></span> developers.facebook.com → app <strong>Swells CRM</strong> → <em>WhatsApp</em> → <em>Configuración de la API</em>. Uso el portafolio de negocio de Swells.</li>
 <li><span class="c"></span> Agrego el número y lo verifico por SMS o llamada.</li>
 <li><span class="c"></span> Copio el <strong>Identificador del número de teléfono</strong>. Es un número largo; no es el teléfono.</li>
 <li><span class="c"></span> Agrego un método de pago a la cuenta de WhatsApp.</li>
@@ -155,7 +130,7 @@ hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
 <p><strong>En Supabase</strong> (proyecto <code>swells-propuestas</code> → <em>Edge Functions</em> → <em>Secrets</em>)</p>
 <ul>
 <li><span class="c"></span> <code>WHATSAPP_TOKEN</code> = el token del usuario del sistema.</li>
-<li><span class="c"></span> <code>WHATSAPP_NUMERO_ID</code> = el identificador del número. <strong>Ojo:</strong> en Banx pegaste el nombre del secreto como valor. Pega el número.</li>
+<li><span class="c"></span> <code>WHATSAPP_NUMERO_ID</code> = el identificador del número. <strong>Ojo:</strong> el valor es el número largo, no el nombre del secreto ni el teléfono.</li>
 <li><span class="c"></span> <code>WHATSAPP_VERIFY_TOKEN</code> = una frase tuya. Puede ser la misma de <code>META_VERIFY_TOKEN</code>.</li>
 <li><span class="c"></span> <code>META_APP_SECRET</code>: ya está. No lo cambio.</li>
 </ul>
@@ -178,14 +153,14 @@ hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
 <ul>
 <li><span class="c"></span> Reviso que el secreto <code>WHATSAPP_NUMERO_ID</code> sea el identificador y no el teléfono.</li>
 <li><span class="c"></span> Reviso que el webhook esté suscrito a <code>messages</code> en el producto WhatsApp, no en Página.</li>
-<li><span class="c"></span> Si llegan los mensajes de mis teléfonos pero no los de otras personas: la app está sin publicar. Hay que pasarla a modo activo. En Banx no hizo falta para probar; para clientes reales no lo he confirmado.</li>
+<li><span class="c"></span> Si llegan los mensajes de mis teléfonos pero no los de otras personas: la app está sin publicar. Hay que pasarla a modo activo. No lo he confirmado con tu app.</li>
 </ul>
 <p>WhatsApp funciona con el reloj apagado: Meta avisa y el agente atiende en el momento.</p>
 <h2>Bloque 3 · Cargar lo que solo tú sabes (una tarde)</h2>
 <p>Los agentes no inventan. Sin esto corren vacíos.</p>
 <ul>
 <li><span class="c"></span> <strong>Guion de WhatsApp</strong> (<code>/admin/agentes</code>): leo los 24 textos. Dejo <em>Seguro</em> solo en los que firmo.</li>
-<li><span class="c"></span> <strong>Fichas del asistente</strong> (<code>/studio/crm/conexiones</code>): cargo al menos una por paquete. Hoy hay cero. El otro agente te debe las fichas que pidió <code>BRIEF_AGENTE_VENTAS.md</code>; pásamelas y las reviso antes de cargarlas.</li>
+<li><span class="c"></span> <strong>Fichas del asistente</strong> (<code>/studio/crm/conexiones</code>): cargo al menos una por paquete. Hoy hay cero. Si quieres, pásamelas antes y las reviso.</li>
 <li><span class="c"></span> <strong>Piezas de oferta</strong> (<code>/admin/agentes</code>): una por paquete, con el precio escrito por mí. Mi propuesta de precios sigue esperando tu visto bueno.</li>
 <li><span class="c"></span> <strong>Búsquedas del radar</strong>: de 5 a 10 pares de giro y zona. Ejemplo: «hotel boutique» en «Centro Histórico, Mazatlán».</li>
 <li><span class="c"></span> <strong>Temas de noticias</strong>: reviso los 2 que hay y agrego los que falten.</li>
@@ -226,9 +201,8 @@ hr{border:0;border-top:1px solid #E2DACB;margin:16px 0}
 <li>Anuncios y LinkedIn automáticos: dependen de revisiones de Meta y LinkedIn.</li>
 <li>Ningún agente en activo el primer día. La semana en sombra es la prueba.</li>
 </ul>
-<h2>Tres avisos</h2>
+<h2>Dos avisos</h2>
 <ol>
-<li><strong>Prospección por WhatsApp.</strong> En «Radar de prospectos» dijiste que conectarías el número «para activar la prospección automatizada». Este sistema no manda primeros mensajes en frío por WhatsApp: es tu regla 3 y además Meta lo castiga con bloqueo del número. WhatsApp sirve para contestar a quien te escribe, y los anuncios y piezas traen a esa gente.</li>
-<li><strong>Dos radares.</strong> La conversación «Radar de prospectos» guarda en una tabla aparte (<code>radar_bitacora</code>, 45 filas) y ya mandó correos desde tu buzón. El agente 3 y el agente 4 no ven esa tabla. Antes de activar Correo hay que pasar esos contactos al CRM o a la lista de supresión, para no escribirle dos veces a la misma persona.</li>
+<li><strong>WhatsApp no prospecta en frío.</strong> Este sistema no manda primeros mensajes por WhatsApp: es tu regla 3 y arriesga el número. WhatsApp contesta a quien te escribe; los anuncios y las piezas traen a esa gente.</li>
 <li><strong>Campañas de 0 a 100.</strong> Siguen sin construir. Esperan tu decisión de presupuesto.</li>
 </ol>
