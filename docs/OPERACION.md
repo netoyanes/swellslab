@@ -79,6 +79,7 @@ Una noticia entra solo con fuente primaria o con dos fuentes independientes. Si 
 - **Contactos de LinkedIn** (`/admin`): hasta 50, a mano. El sistema solo te recuerda a quién comentar.
 - **Piezas de oferta** (`/admin/agentes`): paquete, titular, texto y precio. El precio lo escribes tú; el modelo no escribe precios.
 - **Guion de WhatsApp** (`/admin/agentes`): los 24 textos que el agente puede decir. Él elige cuál toca; no escribe nada propio. Marca *Seguro* solo en los que aceptas que salgan sin verlos. Si apagas *Seguro* en todos, cada respuesta pasa por la cola aunque el agente esté en activo. No cambies la clave de un texto.
+- **Eventos** (`/admin/agentes`): el taller. Nombre, cuándo, lugar, precio, cupo y las ligas de pago para 1, 2, 3 y 4 lugares. Con uno activo, el agente de WhatsApp aparta lugares y te deja cada comprobante en la cola.
 - **Proyectos** (`/admin/agentes`): tus clientes y su estado. De aquí salen el freno de tres montajes y los informes del día 30.
 
 ## La semana en la cola

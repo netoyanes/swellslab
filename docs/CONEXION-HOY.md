@@ -105,6 +105,7 @@ Los agentes no inventan. Sin esto corren vacíos.
 - [ ] **Guion de WhatsApp** (`/admin/agentes`): leo los 24 textos. Dejo *Seguro* solo en los que firmo.
 - [ ] **Fichas del asistente** (`/studio/crm/conexiones`): cargo al menos una por paquete. Hoy hay cero. Si quieres, pásamelas antes y las reviso.
 - [ ] **Piezas de oferta** (`/admin/agentes`): una por paquete, con el precio escrito por mí. Mi propuesta de precios sigue esperando tu visto bueno.
+- [ ] **Evento del taller** (`/admin/agentes`, tabla *Eventos*): fecha, lugar, precio, cupo y las cuatro ligas de pago. Lo activo cuando las ligas estén listas.
 - [ ] **Búsquedas del radar**: de 5 a 10 pares de giro y zona. Ejemplo: «hotel boutique» en «Centro Histórico, Mazatlán».
 - [ ] **Temas de noticias**: reviso los 2 que hay y agrego los que falten.
 - [ ] **Bitácora** (`/admin`): anoto lo de esta semana. De aquí sale LinkedIn.

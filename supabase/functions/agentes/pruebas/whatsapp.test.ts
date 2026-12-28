@@ -6,6 +6,8 @@ import { hmac } from "../_shared/entorno.ts";
 const lectura = (x: Partial<Lectura> = {}): Lectura => ({ ruta: "servicio", molesto: false, pide_precio: false, pregunta_si_es_ia: false, paquete: "sin_dato", tema: "", datos: {}, ...x });
 const estado = (x: Partial<Estado> = {}): Estado => ({ exp: {}, paso: null, esCliente: false, primera: false, deAnuncio: false, precios: {}, minimo: 4, ...x });
 let n = 0;
+// El cliente de Claude se queda con el primer fetch que ve: la lectura simulada se comparte entre pruebas.
+let lee: Lectura;
 const aviso = (telefono: string, texto: string, extra: Record<string, unknown> = {}) => ({ object: "whatsapp_business_account", entry: [{ changes: [{ field: "messages", value: {
   metadata: { phone_number_id: "999" }, contacts: [{ wa_id: telefono, profile: { name: "Perfil" } }],
   messages: [{ id: `wamid.${Date.now()}.${n++}`, from: telefono, timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body: texto }, ...extra }] } }] }] });
@@ -119,7 +121,7 @@ prueba("whatsapp: la entrada rechaza una firma inválida y contesta la verificac
 prueba("whatsapp: en sombra Meta no recibe nada; en activo sale solo lo seguro, lo demás espera aprobación y respeta las 24 horas", async () => {
   const c = await principal("wa");
   Deno.env.set("WHATSAPP_TOKEN", "token-falso"); Deno.env.set("ANTHROPIC_API_KEY", "sk-falsa");
-  let lee: Lectura = lectura({ ruta: "no_claro" });
+  lee = lectura({ ruta: "no_claro" });
   const espia = espiarFetch((url) => url.includes("graph.facebook.com") ? new Response(JSON.stringify({ messages: [{ id: `wamid.salida.${n++}` }] }), { headers: { "content-type": "application/json" } })
     : new Response(JSON.stringify({ id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text: JSON.stringify(lee) }],
         stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 } }), { headers: { "content-type": "application/json" } }));
@@ -165,5 +167,58 @@ prueba("whatsapp: en sombra Meta no recibe nada; en activo sale solo lo seguro, 
     igual(aMeta().length, 2, "fuera de la ventana no sale:");
     assert((await enCola(c, "whatsapp")).find((a) => a.id === cola[0].id)!.resultado.fuera_de_ventana);
     assert(aMeta().every((l) => !l.cuerpo!.includes("template")), "nunca una plantilla a un prospecto");
+  } finally { espia.soltar(); await soltar(c.id); await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'sombra')`; }
+});
+
+prueba("whatsapp · evento: información, nombre, cuántos, liga de pago; sin liga o sin cupo pasa a una persona", async () => {
+  const { decidirEvento } = await import("../agentes/whatsapp.ts");
+  const ev = { id: "x", clave: "taller", nombre: "Taller de IA", cuando: "martes", lugar: "Perla", precio: "$1 de prueba", cupo: 15, liga_info: null, liga_1: "https://pago.test/1", liga_2: "https://pago.test/2" };
+  let p = decidirEvento(lectura({ quiere_evento: true }), { exp: {}, ev, libres: 15, abierto: null });
+  igual(p.clave, "evento_info");
+  p = decidirEvento(lectura({ datos: { nombre: "Laura" } }), { exp: p.exp, ev, libres: 15, abierto: null });
+  igual(p.clave, "evento_cuantos");
+  const dos = decidirEvento(lectura({ lugares: 2 }), { exp: p.exp, ev, libres: 15, abierto: null });
+  igual([dos.clave, dos.apartar], ["evento_pago", 2]);
+  igual(decidirEvento(lectura({ lugares: 3 }), { exp: p.exp, ev, libres: 15, abierto: null }).espera, true, "sin liga para 3, te llega a ti:");
+  igual(decidirEvento(lectura({ lugares: 2 }), { exp: p.exp, ev, libres: 1, abierto: null }).clave, "evento_lleno");
+  igual(decidirEvento(lectura({ lugares: 6 }), { exp: p.exp, ev, libres: 15, abierto: null }).clave, "evento_persona");
+  igual(decidirEvento(lectura(), { exp: p.exp, ev, libres: 15, abierto: { estado: "apartado", lugares: 2 } }).clave, "evento_pago", "si ya apartó, se le repite la liga:");
+});
+
+prueba("whatsapp · evento: aparta, el comprobante va a tu cola y el boleto solo sale cuando tú apruebas", async () => {
+  const c = await principal("wa");
+  Deno.env.set("WHATSAPP_TOKEN", "token-falso"); Deno.env.set("ANTHROPIC_API_KEY", "sk-falsa");
+  lee = lectura({ quiere_evento: true, lugares: 2, datos: { nombre: "Laura" } });
+  const espia = espiarFetch((url) => url.includes("graph.facebook.com") ? new Response(JSON.stringify({ messages: [{ id: `wamid.salida.${n++}` }] }), { headers: { "content-type": "application/json" } })
+    : new Response(JSON.stringify({ id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text: JSON.stringify(lee) }],
+        stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 } }), { headers: { "content-type": "application/json" } }));
+  const aMeta = () => espia.llamadas.filter((l) => l.url.includes("graph.facebook.com")).map((l) => JSON.parse(l.cuerpo!).text.body as string);
+  try {
+    await sql`insert into crm.eventos (cuenta_id, clave, nombre, cuando, lugar, precio, cupo, liga_2, activa) values (${c.id}, 'taller', 'Taller de IA', 'martes 19 de enero', 'Perla Escondida', '$1 de prueba', 3, 'https://pago.test/dos', true)`;
+    await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'activo')`;
+    const t = tel();
+    await recibir(aviso(t, "Hola, soy Laura, quiero 2 lugares para el taller"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    assert(aMeta()[0].includes("https://pago.test/dos") && aMeta()[0].includes("2 lugares"), "sale la liga de dos lugares");
+    igual((await sql`select estado, lugares, nombre from crm.boletos where cuenta_id = ${c.id}`).map((b) => [b.estado, b.lugares, b.nombre]), [["apartado", 2, "Laura"]]);
+    // Otra persona pide 2 y solo queda 1.
+    const otro = tel();
+    await recibir(aviso(otro, "Soy Memo, quiero 2 lugares para el taller"));
+    lee = lectura({ quiere_evento: true, lugares: 2, datos: { nombre: "Memo" } });
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    igual((await sql`select count(*)::int as n from crm.boletos where cuenta_id = ${c.id}`)[0].n, 1, "no se aparta más que el cupo:");
+    // Llega la foto del comprobante: no sale boleto, queda en la cola.
+    await recibir(aviso(t, "", { type: "image", text: undefined, image: { id: "media-1" } }));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    assert(!aMeta().some((m) => m.includes("SW-")), "el boleto no sale sin tu aprobación");
+    const fila = (await enCola(c, "whatsapp")).find((a) => a.estado === "pendiente" && a.contenido.accion === "boleto")!;
+    assert(fila, "el comprobante quedó en la cola");
+    igual((await sql`select estado from crm.boletos where cuenta_id = ${c.id}`)[0].estado, "comprobante");
+    assert(!espia.llamadas.some((l) => l.url.includes("media-1")), "el comprobante no se descarga");
+    igual(await decidirCola(c, fila.id), { ok: true });
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id, paso: "ejecutar", aprobacion: fila.id }));
+    const [b] = await sql`select estado, codigo from crm.boletos where cuenta_id = ${c.id}`;
+    igual(b.estado, "pagado");
+    assert(aMeta().at(-1)!.includes(b.codigo) && aMeta().at(-1)!.includes("Laura"), "sale el boleto con su código");
   } finally { espia.soltar(); await soltar(c.id); await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'sombra')`; }
 });
