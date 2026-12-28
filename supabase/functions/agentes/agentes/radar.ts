@@ -26,9 +26,12 @@ async function buscar(ctx: Ctx, noche: string): Promise<number | null> {
     const hallados = await lugares(ctx).buscar(b.giro, b.zona, Number(ctx.topes.resultados_por_busqueda ?? 20));
     for (const l of hallados) {
       if (await suprimido(ctx.cuenta.id, "lugar", l.place_id)) continue;
+      const dominio = l.sitio ? dominioDe(l.sitio) : null;
       const r = await sql`insert into crm.prospectos (cuenta_id, busqueda_id, place_id, sitio, dominio, giro, zona, en_ciudad, simulado, noche)
-        values (${ctx.cuenta.id}, ${b.id}, ${l.place_id}, ${l.sitio}, ${l.sitio ? dominioDe(l.sitio) : null}, ${b.giro}, ${b.zona},
-                ${b.zona.toLowerCase().includes(ciudad)}, ${ctx.simulado}, ${noche})
+        select ${ctx.cuenta.id}, ${b.id}, ${l.place_id}, ${l.sitio}, ${dominio}, ${b.giro}, ${b.zona},
+                ${b.zona.toLowerCase().includes(ciudad)}, ${ctx.simulado}, ${noche}
+        -- Un negocio que ya está en el CRM por su sitio (por ejemplo, traído de la bitácora) no entra dos veces.
+        where ${dominio}::text is null or not exists (select 1 from crm.prospectos x where x.cuenta_id = ${ctx.cuenta.id} and x.dominio = ${dominio} and x.simulado = ${ctx.simulado})
         on conflict (cuenta_id, place_id) do nothing returning id`;
       nuevos += r.length;
     }

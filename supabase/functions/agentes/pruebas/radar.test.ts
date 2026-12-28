@@ -75,3 +75,20 @@ prueba("radar: con tres montajes abiertos se queda en sombra aunque esté en act
   try { await sql`update crm.config_agentes set modo = 'activo' where cuenta_id = ${c.id} and agente = 'correo'`; } catch { fallo = true; }
   assert(fallo, "el modo solo lo cambia el dueño");
 });
+
+prueba("radar: lo anotado en la bitácora de fuera entra al CRM una sola vez; a quien ya se le escribió queda como contactado", async () => {
+  const c = await cuentaNueva("bit");
+  const fila = (id: number, estado: string, sitio: string, contacto: string) => sql.json({ id, estado, sitio, nombre: `Negocio ${id}`, ciudad: "Tijuana, Baja California", giro: "Clínica dental",
+    puntaje: 76, hallazgos: ["Sin tienda en línea"], contacto_publicado: contacto, canal_sugerido: "Correo", creado_en: new Date().toISOString() });
+  await sql`select privado.radar_traer_fila(${c.id}, ${fila(1, "correo enviado", "https://www.Dental-Uno.com/inicio", "info@dental-uno.com · Tel. 664 000 0000")})`;
+  await sql`select privado.radar_traer_fila(${c.id}, ${fila(2, "nuevo", "https://dos.mx", "Tel. 664 111 1111")})`;
+  await sql`select privado.radar_traer_fila(${c.id}, ${fila(3, "rebote", "https://tres.mx", "ventas@tres.mx")})`;
+  await sql`select privado.radar_traer_fila(${c.id}, ${fila(2, "whatsapp enviado", "https://dos.mx", "Tel. 664 111 1111")})`;   // la misma fila, ya contactada
+  const ps = await sql`select place_id, estado, dominio, correo, auditoria->>'origen' as origen from crm.prospectos where cuenta_id = ${c.id} order by place_id`;
+  igual(ps.map((p) => [p.place_id, p.estado, p.dominio, p.correo]), [["bitacora:1", "contactado", "dental-uno.com", "info@dental-uno.com"], ["bitacora:2", "contactado", "dos.mx", null], ["bitacora:3", "contactado", "tres.mx", "ventas@tres.mx"]]);
+  assert((await sql`select privado.suprimido(${c.id}, 'correo', 'ventas@tres.mx') as s`)[0].s, "el correo que rebotó entra a supresión");
+  // El agente no les prepara primer mensaje ni los vuelve a meter.
+  sinError(await simular("radar", c));
+  igual((await sql`select count(*)::int as n from crm.prospectos where cuenta_id = ${c.id} and place_id like 'bitacora:%' and estado <> 'contactado'`)[0].n, 0);
+  igual((await sql`select count(*)::int as n from crm.aprobaciones a join crm.prospectos p on p.aprobacion_id = a.id where p.cuenta_id = ${c.id} and p.place_id like 'bitacora:%'`)[0].n, 0);
+});

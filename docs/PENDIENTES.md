@@ -135,6 +135,15 @@ Regla general: una semana en sombra con el reloj encendido, revisando la cola a 
 - [ ] Prueba desde otro teléfono: servicio, otro tema, BAJA, un audio y «quiero hablar con alguien».
 - [ ] Carga precios en *Piezas de oferta* solo si quieres que los diga.
 
+## Un solo radar
+
+- Los negocios anotados en `public.radar_bitacora` (otra conversación) ya entran solos al CRM como prospectos, con clave `bitacora:<número>`. Migración `20261226110000_radar_bitacora_al_crm`, solo agrega.
+- **Contactado:** ya se le escribió fuera del sistema. El agente no le prepara primer mensaje.
+- **A mano:** calificado, pero el contacto es por llamada o mensaje directo. Lo haces tú.
+- Un correo que rebotó entra a la lista de supresión.
+- El radar ya no mete dos veces un negocio cuyo sitio está en el CRM. Este cambio de código pide volver a desplegar la función `agentes`.
+- Esos prospectos no tienen identificador de Google: vienen de búsqueda web, no de Places.
+
 ## WhatsApp: decisiones y lo que falta
 
 - **Excepción a la regla 2, autorizada por ti:** con el agente en activo, un texto del guion marcado *Seguro* sale sin fila aprobada. Nada más sale así. Lo que se aprueba es el texto, una vez.
