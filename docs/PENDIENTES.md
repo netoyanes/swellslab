@@ -144,6 +144,26 @@ Regla general: una semana en sombra con el reloj encendido, revisando la cola a 
 - El radar ya no mete dos veces un negocio cuyo sitio está en el CRM. Este cambio de código pide volver a desplegar la función `agentes`.
 - Esos prospectos no tienen identificador de Google: vienen de búsqueda web, no de Places.
 
+## Apartar lugar en el taller por WhatsApp
+
+Traído del agente del taller que estaba en `swellsmx`. Migración `20261226120000_whatsapp_eventos`, solo agrega.
+
+- **Qué pasa.** Alguien pregunta por el taller → el agente da fecha, lugar, precio y lugares libres → pide nombre y cuántos (1 a 4) → manda la liga de pago de esa cantidad → la persona manda foto del comprobante → te queda en la cola → revisas el pago donde cobras y apruebas → sale el boleto con su código.
+- **El pago siempre lo confirmas tú.** El sistema no abre el comprobante ni se conecta a ningún proveedor de pagos. El texto del boleto nace como no seguro.
+- **Lo cargas tú** en `/admin/agentes`, tabla *Eventos*: nombre, cuándo, lugar, precio, cupo y las cuatro ligas de pago. Nace sin eventos; hasta que actives uno, el agente no ofrece nada.
+- **Cupo.** Cuenta los pagados, los que esperan revisión y los apartados de las últimas 48 horas. Si no alcanza, te avisa y no aparta.
+- **Sin liga para esa cantidad, o más de 4 lugares:** te llega a ti.
+- **Si descartas un comprobante** en la cola, el lugar vuelve a «apartado» y la persona puede mandar otro.
+- **En sombra**, aprobar marca el boleto como pagado pero el mensaje no sale; el texto queda en el resultado de la fila para que lo mandes a mano.
+- **Lo que NO se trajo** del agente de `swellsmx`: boleto con imagen QR (aquí es un código en texto), cobro automático, voz, reservas de Perla Escondida, formulario de Meta y los comandos por WhatsApp. Ese código sigue en su rama, sin desplegar.
+- Pide volver a desplegar la función `agentes`.
+
+## Instagram y Facebook: por qué no contestan (28 dic)
+
+- Meta **no ha entregado ningún aviso** a `…/crm/meta-entrada`: cero filas en `crm.eventos_meta` y cero llamadas en los registros de 24 horas. El problema está del lado de Meta, no del código.
+- Causa más probable: la app «Swells CRM» está **sin publicar**. Así, Meta solo entrega mensajes de cuentas con un rol en la app.
+- Además hay **cero fichas**: aunque el mensaje llegue, el asistente lo pasa a una persona en vez de contestar.
+
 ## WhatsApp: decisiones y lo que falta
 
 - **Excepción a la regla 2, autorizada por ti:** con el agente en activo, un texto del guion marcado *Seguro* sale sin fila aprobada. Nada más sale así. Lo que se aprueba es el texto, una vez.
