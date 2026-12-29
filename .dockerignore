@@ -1,0 +1,11 @@
+.next/
+node_modules/
+.env.local
+.env
+out/
+build/
+*.tsbuildinfo
+.DS_Store
+
+# Archivos temporales de la herramienta de Supabase
+supabase/.temp/
