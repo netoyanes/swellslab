@@ -1,0 +1,14 @@
+# Sin desplegar. Antes de usarlo: cambia el nombre y revisa la región (qro = Querétaro).
+app = "swells-voz"
+primary_region = "qro"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"     # una llamada no espera a que la máquina despierte
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
