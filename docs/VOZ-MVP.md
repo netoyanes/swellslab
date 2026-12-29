@@ -34,7 +34,7 @@ No reserva, no cobra, no da tarifas, no transfiere, no marca y no guarda audio.
 
 - Tu «sí» lo tomé como permiso para construir, **no** como la excepción a la regla 2. Por eso ningún texto nace aprobado. La excepción la das tú al marcar cada texto como seguro y pasar el agente a activo.
 - El guion de voz vive en la tabla del guion de WhatsApp, con una columna nueva `canal`. El agente de texto solo lee los suyos.
-- Los datos del hotel (horarios, ubicación, estacionamiento, mascotas, desayuno, alberca) vienen apagados. En producción ya tienen los datos que dio Neto; falta que los apruebe para encenderlos. Si preguntan la ubicación, queda el pendiente de mandarla por escrito.
+- Los datos del hotel (horarios, ubicación, estacionamiento, mascotas, desayuno, alberca) vienen apagados. En producción ya tienen los datos que dio Neto; aprobados y encendidos por él el 28 de diciembre de 2026. Si preguntan la ubicación, queda el pendiente de mandarla por escrito.
 - Los textos de «otro tema» dicen el correo. Ningún texto trae un teléfono.
 - No se graba. El texto de la llamada sí se guarda, en `crm.voz_llamadas`, sin datos sensibles (pasa por el mismo filtro que WhatsApp).
 - Una llamada no abre la ventana de 24 horas de mensajes (no pude confirmarlo con Meta; tomé lo más estricto).
