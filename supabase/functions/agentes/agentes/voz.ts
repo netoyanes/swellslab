@@ -103,7 +103,8 @@ export function decidirVoz(l: LecturaVoz, e: EstadoVoz): DecisionVoz {
   if (l.pide_precio) { exp._reserva = true; return fin(["voz_precio", siguiente() ?? "voz_algo_mas"], { pendiente: "Pidió tarifas" }); }
   if (l.pregunta_si_es_ia) return fin(["voz_es_ia", (exp._reserva && siguiente()) || "voz_algo_mas"]);
   if (l.ruta === "info") {
-    if (TEMAS.includes(l.tema_info)) return fin(["voz_info_" + l.tema_info, "voz_algo_mas"]);
+    if (TEMAS.includes(l.tema_info)) return fin(["voz_info_" + l.tema_info, "voz_algo_mas"],
+      l.tema_info === "ubicacion" ? { pendiente: "Mandar la ubicación por escrito" } : {});   // ese texto lo promete
     return fin(["voz_por_escrito", "voz_algo_mas"], { pendiente: `Preguntó algo que el guion no cubre${l.tema ? ": " + limpio(l.tema, 80) : ""}` });
   }
   if (l.ruta === "reserva" || (exp._reserva && !l.se_despide)) {

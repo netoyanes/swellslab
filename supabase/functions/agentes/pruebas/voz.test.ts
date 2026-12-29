@@ -68,6 +68,8 @@ prueba("voz: el guion decide — pide fechas, personas y nombre de a una, cierra
   igual(decidirVoz(lectura({ ruta: "reserva" }), estado({ turnos: 20 })).claves, ["voz_despedida"], "al máximo de turnos se despide:");
   igual(decidirVoz(lectura({ ruta: "reserva" }), estado({ segundos: 301 })).colgar, true, "al máximo de tiempo cuelga:");
   igual(decidirVoz(lectura({ ruta: "info", tema_info: "mascotas" }), estado()).claves, ["voz_info_mascotas", "voz_algo_mas"]);
+  igual(decidirVoz(lectura({ ruta: "info", tema_info: "ubicacion" }), estado()).pendiente, "Mandar la ubicación por escrito");
+  igual(decidirVoz(lectura({ ruta: "info", tema_info: "mascotas" }), estado()).pendiente, undefined);
   igual(decidirVoz(lectura({ ruta: "info", tema_info: "otro", tema: "si hay boda" }), estado()).claves, ["voz_por_escrito", "voz_algo_mas"]);
   igual(decidirVoz(lectura({ ruta: "huesped" }), estado()).colgar, true);
   return Promise.resolve();
