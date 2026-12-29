@@ -1,154 +1,184 @@
-# Conectar todo y arrancar hoy
+# Conectar todo y arrancar
 
-Lista de pasos con casillas, hecha el 28 de diciembre de 2026.
+Lista de pasos con casillas. Actualizada el 29 de diciembre de 2026.
 
-**Todo vive en un solo lugar: el proyecto `swells-propuestas` de Supabase y el portal `portal.swells.mx`.** Esta lista no usa ningún otro proyecto, repositorio ni agente.
+**Todo vive en un solo lugar: el proyecto `swells-propuestas` de Supabase y el portal `portal.swells.mx`.**
 
-## Por qué te dijeron «espérate» con WhatsApp
-
-En «Swells CRM fase 1» preguntaste dos veces cómo conectar WhatsApp. La respuesta fue que no lo conectaras todavía, por dos razones:
-
-1. **No estaba construido.** El sistema solo atendía Instagram y Facebook. Un mensaje de WhatsApp habría quedado guardado con error.
-2. **Faltaba un número dedicado.** Uno que no esté en la app de WhatsApp del teléfono.
-
-La primera razón **ya no aplica**: el agente de WhatsApp se construyó en esta conversación y ya está desplegado, en sombra. La segunda **sigue siendo tu único freno**.
-
-Tres cosas cambiaron respecto a lo que te dijeron allá. Apúntalas, porque si sigues las instrucciones viejas no va a funcionar:
-
-| Te dijeron allá | Lo correcto hoy |
-|---|---|
-| WhatsApp usará la misma dirección que Instagram y Facebook (`…/crm/meta-entrada`) | Usa **otra** dirección: `…/agentes/webhook-whatsapp` |
-| Usará el secreto `META_VERIFY_TOKEN` | Usa un secreto propio: `WHATSAPP_VERIFY_TOKEN`. Puedes escribir la misma frase |
-| Se conectará desde la pantalla Conexiones | Se conecta con secretos en Supabase. No hay botón en Conexiones |
+Las casillas marcadas ya están hechas. Las vacías te tocan a ti.
 
 ## Dónde estás hoy
 
 | Pieza | Estado |
 |---|---|
-| App de Meta «Swells CRM» | Creada. Ya le agregaste el caso de uso de WhatsApp |
-| Facebook «Swells MX» e Instagram «@swells.mx» | Conectados y activos |
-| Figma | Conectado y activo |
-| Clave de Claude | Cargada |
+| Pantallas `/admin`, `/admin/cola`, `/admin/agentes` | **Publicadas.** Falta que confirmes que las ves |
+| Función `agentes` (agentes 3 a 9 y WhatsApp) | Desplegada, con el taller. Ocho agentes en sombra. Reloj apagado |
+| App de Meta «swellsmx» | Tiene los cuatro casos de uso, WhatsApp incluido. **Sin publicar** |
+| Facebook «Swells MX» e Instagram «@swells.mx» | Conectados. **Meta todavía no entrega ningún mensaje** |
+| Figma y clave de Claude | Listos |
 | `META_APP_SECRET` | Ya está en Supabase. WhatsApp usa el mismo. **No lo toques** |
-| Función `agentes` (agentes 3 a 9 y WhatsApp) | Desplegada hoy. Ocho agentes en sombra. Reloj apagado |
-| Pantallas `/admin`, `/admin/cola`, `/admin/agentes` | **No publicadas.** Están en una rama. Sin ellas no ves la cola |
-| Fichas del asistente de Instagram y Facebook | **0.** Sin fichas, todo mensaje pasa a una persona |
-| Búsquedas del radar | **0.** El radar no tiene qué buscar |
-| Piezas de oferta (precios) | **0** |
-| Bitácora | **0.** Sin bitácora no hay borradores de LinkedIn |
-| Temas de noticias | 2 |
+| Prospectos del otro radar | 59 ya están en el CRM |
+| Fichas del asistente de Instagram y Facebook | **0.** Sin fichas no contesta solo |
+| Evento del taller | **0.** Sin evento activo, WhatsApp no aparta lugares |
+| Búsquedas del radar, piezas de oferta, bitácora | **0** |
 | Publicaciones esperando tu aprobación | 28, en `/studio/crm/aprobaciones` |
 | WhatsApp, correo, Places, LinkedIn, anuncios, imágenes | Simulados: faltan sus secretos |
 
 ---
 
-## Bloque 1 · Publicar el portal y cerrar dos puertas (30 minutos)
+## Bloque 1 · Portal y puertas (20 minutos)
 
-Sin este bloque no puedes ver ni aprobar nada de los agentes nuevos.
+- [x] Publicar las pantallas de los agentes.
+- [x] Desplegar la función `agentes`.
+- [ ] Entro a `https://portal.swells.mx/admin/agentes` y veo los ocho agentes en **sombra** y el reloj **apagado**.
+- [ ] **Vuelvo privado el repositorio `swellslab`.** Hoy es público. GitHub → *Settings* → *General* → *Danger Zone* → *Change visibility*.
+- [ ] **Cambio la llave del conector «Portal de Swells».** En `/studio/crm/conexiones` creo una nueva y doy de baja la actual.
 
-- [ ] **Publicar las pantallas de los agentes.** La solicitud de cambios 1 de `swellslab` ya está abierta. Revisa la vista previa y pulsa *Merge*; Vercel publica solo.
-- [ ] Entra a `https://portal.swells.mx/admin/agentes` y confirma que ves los ocho agentes en **sombra** y el reloj **apagado**.
-- [ ] **Vuelve privado el repositorio `swellslab`.** Hoy es público. GitHub → *Settings* → *General* → *Danger Zone* → *Change visibility*.
-- [ ] **Cambia la llave del conector «Portal de Swells».** En `/studio/crm/conexiones` crea una nueva y da de baja la actual. La actual viaja en la dirección y aparece en los registros.
+## Bloque 2 · Que Instagram y Facebook reciban (30 minutos)
 
-## Bloque 2 · WhatsApp (una hora si ya tienes el número)
+Tu mensaje de prueba no llegó: Meta no le ha entregado ningún aviso al sistema. La causa más probable es que la app está sin publicar.
+
+**Camino corto: publicar la app**
+
+- [ ] Completo `swells.mx/privacidad`. Todavía tiene textos entre corchetes y Meta la pide.
+- [ ] developers.facebook.com → app **swellsmx** → *Publish* → *Publish*.
+- [ ] Desde @netoyanes escribo a @swells.mx.
+- [ ] Le aviso a Claude para que revise si el mensaje llegó.
+
+**Si no quieres publicar todavía: dar el rol**
+
+- [ ] App **swellsmx** → *App roles* → *Roles* → *Add people* → **Instagram Tester** → `netoyanes`.
+- [ ] En Instagram, con @netoyanes: *Configuración* → *Apps y sitios web* → *Invitaciones de evaluador* → acepto.
+- [ ] Escribo otra vez a @swells.mx.
+
+**Si aun así no llega**
+
+- [ ] En Instagram de @swells.mx: *Configuración* → *Mensajes y respuestas a historias* → *Herramientas conectadas* → «Permitir acceso a los mensajes» encendido.
+- [ ] En la app de Meta: el webhook de Instagram tiene suscrito el campo `messages`.
+- [ ] Si llegan mis mensajes pero no los de otras personas: hay que pedir acceso avanzado a `instagram_manage_messages` y `pages_messaging`. Eso pasa por revisión de Meta.
+
+Aunque llegue, no va a contestar solo hasta que cargues fichas (bloque 4). Lo verás en la Bandeja.
+
+## Bloque 3 · WhatsApp (una hora)
 
 **El número**
 
-- [ ] Tengo un número que **no** está en WhatsApp ni en WhatsApp Business del teléfono. Si usas tu número actual, deja de funcionar en el celular.
-- [ ] Si hoy no tengo número: sigo con el **número de prueba** que da Meta. Sirve para probar todo con hasta cinco teléfonos tuyos.
+- [ ] **Para probar hoy:** uso el número de prueba de Meta. Solo conversa con hasta cinco teléfonos que yo dé de alta.
+- [ ] **Para clientes:** consigo un número que **no** esté en WhatsApp ni en WhatsApp Business del teléfono. Una eSIM o SIM de prepago sirve. No le instalo WhatsApp.
 
 **En Meta**
 
-- [ ] developers.facebook.com → app **Swells CRM** → *WhatsApp* → *Configuración de la API*. Uso el portafolio de negocio de Swells.
-- [ ] Agrego el número y lo verifico por SMS o llamada.
+- [ ] App **swellsmx** → «Connect with customers through WhatsApp» → *Configuración de la API*.
+- [ ] Con número de prueba: lo elijo en «De» y agrego mi teléfono en «Para».
+- [ ] Con número propio: lo agrego y lo verifico por SMS o llamada.
 - [ ] Copio el **Identificador del número de teléfono**. Es un número largo; no es el teléfono.
-- [ ] Agrego un método de pago a la cuenta de WhatsApp.
 - [ ] business.facebook.com → *Configuración* → *Usuarios del sistema* → creo uno con rol de administrador.
-- [ ] Le asigno la app Swells CRM y la cuenta de WhatsApp, con control total.
+- [ ] Le asigno la app swellsmx y la cuenta de WhatsApp, con control total.
 - [ ] Genero un token **sin vencimiento** con los permisos `whatsapp_business_messaging` y `whatsapp_business_management`. Lo copio una sola vez.
+- [ ] Con número propio: agrego un método de pago a la cuenta de WhatsApp.
 
 **En Supabase** (proyecto `swells-propuestas` → *Edge Functions* → *Secrets*)
 
 - [ ] `WHATSAPP_TOKEN` = el token del usuario del sistema.
-- [ ] `WHATSAPP_NUMERO_ID` = el identificador del número. **Ojo:** el valor es el número largo, no el nombre del secreto ni el teléfono.
-- [ ] `WHATSAPP_VERIFY_TOKEN` = una frase tuya. Puede ser la misma de `META_VERIFY_TOKEN`.
-- [ ] `META_APP_SECRET`: ya está. No lo cambio.
+- [ ] `WHATSAPP_NUMERO_ID` = el identificador del número. No el teléfono.
+- [ ] `WHATSAPP_VERIFY_TOKEN` = una frase mía.
+- [x] `META_APP_SECRET`: ya está. No lo cambio.
 
 **De vuelta en Meta**
 
 - [ ] *WhatsApp* → *Configuración* → *Webhook* → *Editar*.
 - [ ] URL: `https://lrbmsqihunpvtcwkqplz.supabase.co/functions/v1/agentes/webhook-whatsapp`
-- [ ] Token de verificación: la frase de `WHATSAPP_VERIFY_TOKEN`. Meta debe marcarla como verificada.
+- [ ] Token de verificación: la frase de `WHATSAPP_VERIFY_TOKEN`. Meta la marca como verificada.
 - [ ] Me suscribo **solo** al campo `messages`.
-- [ ] No toco los webhooks de Messenger, Página e Instagram. Esos siguen en `…/crm/meta-entrada`.
+- [ ] No toco los webhooks de Messenger, Página e Instagram. Esos van a otra dirección: `…/crm/meta-entrada`.
+
+**Perfil del número**
+
+- [ ] Foto: `docs/marca/whatsapp-perfil-oscuro.png`.
+- [ ] Nombre visible, descripción, categoría y sitio. Los textos están al final de esta lista.
 
 **Prueba**
 
 - [ ] Abro `https://lrbmsqihunpvtcwkqplz.supabase.co/functions/v1/agentes/salud` y dice `"whatsapp":"listo"`.
 - [ ] Desde otro teléfono escribo «Hola, tengo una panadería y quiero vender en línea».
-- [ ] En menos de un minuto aparece una fila de WhatsApp en `/admin/cola` con la respuesta propuesta. **No sale nada:** el agente está en sombra.
+- [ ] En menos de un minuto aparece una fila de WhatsApp en `/admin/cola`. **No sale nada:** el agente está en sombra.
 - [ ] Pruebo también: «¿sigues de DJ?», «quiero hablar con alguien», un audio y «BAJA» (con un número que no me importe: quien pide baja no vuelve a recibir respuesta).
 
-**Si el mensaje no llega a la cola**
+**Si no llega a la cola**
 
-- [ ] Reviso que el secreto `WHATSAPP_NUMERO_ID` sea el identificador y no el teléfono.
-- [ ] Reviso que el webhook esté suscrito a `messages` en el producto WhatsApp, no en Página.
-- [ ] Si llegan los mensajes de mis teléfonos pero no los de otras personas: la app está sin publicar. Hay que pasarla a modo activo. No lo he confirmado con tu app.
+- [ ] `WHATSAPP_NUMERO_ID` es el identificador y no el teléfono.
+- [ ] El webhook está suscrito a `messages` en WhatsApp, no en Página.
 
-WhatsApp funciona con el reloj apagado: Meta avisa y el agente atiende en el momento.
+**Al cambiar del número de prueba al definitivo:** solo cambio `WHATSAPP_NUMERO_ID`. Lo demás se queda igual.
 
-## Bloque 3 · Cargar lo que solo tú sabes (una tarde)
+## Bloque 4 · Cargar lo que solo tú sabes (una tarde)
 
 Los agentes no inventan. Sin esto corren vacíos.
 
-- [ ] **Guion de WhatsApp** (`/admin/agentes`): leo los 24 textos. Dejo *Seguro* solo en los que firmo.
-- [ ] **Fichas del asistente** (`/studio/crm/conexiones`): cargo al menos una por paquete. Hoy hay cero. Si quieres, pásamelas antes y las reviso.
-- [ ] **Piezas de oferta** (`/admin/agentes`): una por paquete, con el precio escrito por mí. Mi propuesta de precios sigue esperando tu visto bueno.
-- [ ] **Evento del taller** (`/admin/agentes`, tabla *Eventos*): fecha, lugar, precio, cupo y las cuatro ligas de pago. Lo activo cuando las ligas estén listas.
+- [ ] **Fichas del asistente** (`/studio/crm/conexiones`): al menos una por paquete. Hoy hay cero.
+- [ ] **Guion de WhatsApp** (`/admin/agentes`): leo los 31 textos. Dejo *Seguro* solo en los que firmo.
+- [ ] **Evento del taller** (`/admin/agentes`, tabla *Eventos*): nombre, fecha, lugar, precio, cupo y las cuatro ligas de pago. Lo activo cuando las ligas estén listas.
+- [ ] **Piezas de oferta** (`/admin/agentes`): una por paquete, con el precio escrito por mí.
 - [ ] **Búsquedas del radar**: de 5 a 10 pares de giro y zona. Ejemplo: «hotel boutique» en «Centro Histórico, Mazatlán».
 - [ ] **Temas de noticias**: reviso los 2 que hay y agrego los que falten.
 - [ ] **Bitácora** (`/admin`): anoto lo de esta semana. De aquí sale LinkedIn.
 - [ ] **Proyectos**: mis clientes actuales y su estado.
 - [ ] **Publicaciones**: reviso las 28 que esperan en `/studio/crm/aprobaciones`.
 
-## Bloque 4 · Los demás conectores, en este orden
+## Bloque 5 · Los demás conectores
 
 El detalle de cada uno está en `docs/CONECTORES.md`. Empieza hoy los que tardan por verificación.
 
-- [ ] **Correo (Resend y DNS)** — punto 3. *Empieza hoy:* el dominio tarda en verificarse y debe acumular historial. Agentes 4 y 9.
-- [ ] **Google Places** — punto 2. Diez minutos. Agente 3.
-- [ ] **LinkedIn** — punto 6. Pide revisión de la app; puede tardar días. Agente 7.
-- [ ] **Meta Marketing API** — punto 5. Antes, pon el límite de gasto de la cuenta en 3,000 pesos dentro de Meta. Agente 8.
-- [ ] **Imágenes** — punto 7. Opcional: sin él, Diseño hace láminas tipográficas. Agente 6.
+- [ ] **Correo (Resend y DNS)**, punto 3. *Empieza hoy:* el dominio tarda en verificarse. Agentes 4 y 9.
+- [ ] **Google Places**, punto 2. Diez minutos. Agente 3.
+- [ ] **LinkedIn**, punto 6. Pide revisión de la app; puede tardar días. Agente 7.
+- [ ] **Meta Marketing API**, punto 5. Antes, pongo el límite de gasto de la cuenta en 3,000 pesos dentro de Meta. Agente 8.
+- [ ] **Imágenes**, punto 7. Opcional. Agente 6.
 - [ ] Después de cada uno, `/salud` lo muestra como `listo`.
 
-## Bloque 5 · Encender
+## Bloque 6 · Encender
 
 - [ ] En `/admin/agentes` pulso «Correr en simulado» en cada agente y veo filas de ejemplo en la cola.
 - [ ] Pulso «Borrar datos de corridas simuladas».
 - [ ] **Enciendo el reloj.** Todos siguen en sombra: trabajan y dejan todo en la cola, sin enviar ni publicar. Leer con Claude y Places sí cuesta.
-- [ ] Una semana revisando la cola cada mañana. Apruebo, edito o descarto para ver qué harían.
+- [ ] Una semana revisando la cola cada mañana.
 - [ ] Paso a **activo** uno por semana, con su lista de `docs/PENDIENTES.md`. Orden sugerido: WhatsApp, Diseño y publicación, Correo, LinkedIn, Radar, Anuncios.
 
 ---
 
-## Qué sí opera hoy mismo y qué no
+## Cómo funciona el taller por WhatsApp
 
-**Hoy, al terminar los bloques 1 a 3:**
+1. Alguien pregunta por el taller.
+2. El agente da fecha, lugar, precio y lugares libres.
+3. Pide nombre y cuántos lugares, de 1 a 4.
+4. Manda la liga de pago de esa cantidad.
+5. La persona manda foto del comprobante.
+6. Te llega a la cola. Revisas el pago donde cobras y apruebas.
+7. Sale el boleto con su código.
 
-- Instagram y Facebook: el asistente ya recibe. Con fichas cargadas, propone o contesta.
-- Publicación: las 28 piezas en espera salen cuando las apruebes.
-- WhatsApp: recibe, identifica, llena el expediente y te deja la respuesta en la cola.
-- Radar, Noticias, Diseño, LinkedIn y Jefe de turno: trabajan en sombra con el reloj encendido. El radar necesita Places para buscar de verdad.
+El pago siempre lo confirmas tú. El sistema no abre el comprobante ni se conecta a ningún proveedor de pagos.
 
-**Hoy no:**
+## Textos para el perfil de WhatsApp
 
-- Correo en frío: el dominio debe verificarse y calentar. Días.
-- Anuncios y LinkedIn automáticos: dependen de revisiones de Meta y LinkedIn.
-- Ningún agente en activo el primer día. La semana en sombra es la prueba.
+**Info**
 
-## Dos avisos
+> Aprende a leer el mar. Experiencias, sistemas con IA para tu negocio y limpiezas de playa con evidencia. Mazatlán.
 
-1. **WhatsApp no prospecta en frío.** Este sistema no manda primeros mensajes por WhatsApp: es tu regla 3 y arriesga el número. WhatsApp contesta a quien te escribe; los anuncios y las piezas traen a esa gente.
-2. **Campañas de 0 a 100.** Siguen sin construir. Esperan tu decisión de presupuesto.
+**Descripción**
+
+> Swells · Aprende a leer el mar. Mazatlán, Sinaloa.
+>
+> Leer el mar: experiencias, talleres y limpiezas de playa abiertas. Primero se disfruta, luego se protege.
+>
+> Leer tu negocio: Swells Lab monta sistemas con IA que hacen el trabajo repetido. La IA trabaja, una persona responde y tú apruebas.
+>
+> Leer tu huella: tu equipo limpia una playa y te llevas datos, fotos y una página pública.
+>
+> Escríbenos y cuéntanos qué buscas. Te atiende un asistente; Neto te atiende en persona cuando hace falta.
+
+**Categoría:** Servicios profesionales. **Sitio:** `https://www.swells.mx`. **Dirección:** Mazatlán, Sinaloa.
+
+## Tres avisos
+
+1. **WhatsApp no prospecta en frío.** Contesta a quien te escribe. Los anuncios y las piezas traen a esa gente.
+2. **El agente de WhatsApp solo conoce Swells Lab y el taller.** Si alguien pregunta por experiencias, limpiezas de playa o empresas, lo manda a tu correo. Enseñarle esas rutas está pendiente de tu visto bueno.
+3. **Campañas de 0 a 100.** Siguen sin construir. Esperan tu decisión de presupuesto.
