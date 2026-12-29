@@ -1,7 +1,7 @@
 // Pruebas del sistema completo: todos los agentes en simulado, aislamiento entre cuentas y cero escrituras en sombra.
 import { assert, como, correr, cuentaNueva, enCola, espiarFetch, igual, prueba, simular, sinError, sql } from "./ayuda.ts";
 
-const AGENTES = ["radar", "correo", "noticias", "diseno", "linkedin", "anuncios", "jefe", "whatsapp"];
+const AGENTES = ["radar", "correo", "noticias", "diseno", "linkedin", "anuncios", "jefe", "whatsapp", "voz"];
 
 prueba("general: todos los agentes nacen en sombra; la corrida simulada de cada uno termina sin error y deja filas en la cola, sin ninguna credencial", async () => {
   const c = await cuentaNueva("general");
