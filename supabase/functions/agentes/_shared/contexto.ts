@@ -47,6 +47,14 @@ export class Permiso {
     if (!g?.segura || ctx.agente !== "whatsapp" || ctx.simulado || ctx.modo !== "activo" || ctx.corrida.adaptadores.claude === "simulado") return null;
     return new Permiso("guion:" + g.clave);
   }
+  /**
+   * Segunda excepción, autorizada por el dueño: contestarle a él mismo, en su propio número, lo que pregunta de su portal.
+   * No es un mensaje a un tercero. Pide agente de WhatsApp en activo, corrida real y que el destino sea exactamente su número.
+   */
+  static alDueno(ctx: Ctx, telefono: string, dueno: string): Permiso | null {
+    if (!dueno || dueno.length < 8 || telefono !== dueno || ctx.agente !== "whatsapp" || ctx.simulado || ctx.modo !== "activo") return null;
+    return new Permiso("dueno");
+  }
 }
 export function exigir(p: Permiso | null | undefined): asserts p is Permiso {
   if (!(p instanceof Permiso)) throw new SinPermiso("escritura real sin aprobación en modo activo");

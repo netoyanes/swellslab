@@ -222,3 +222,37 @@ prueba("whatsapp · evento: aparta, el comprobante va a tu cola y el boleto solo
     assert(aMeta().at(-1)!.includes(b.codigo) && aMeta().at(-1)!.includes("Laura"), "sale el boleto con su código");
   } finally { espia.soltar(); await soltar(c.id); await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'sombra')`; }
 });
+
+prueba("whatsapp · dueño: su número consulta el portal y no entra a ventas; en sombra no sale nada y a nadie más se le contesta así", async () => {
+  const c = await principal("wa");
+  const dueno = "19705550101";
+  Deno.env.set("WHATSAPP_TOKEN", "token-falso"); Deno.env.set("ANTHROPIC_API_KEY", "sk-falsa"); Deno.env.set("WHATSAPP_DUENO", "+1 (970) 555-0101");
+  lee = { respuesta: "Tienes 1 pendiente en la cola." } as unknown as Lectura;
+  const espia = espiarFetch((url) => url.includes("graph.facebook.com") ? new Response(JSON.stringify({ messages: [{ id: `wamid.salida.${n++}` }] }), { headers: { "content-type": "application/json" } })
+    : new Response(JSON.stringify({ id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [{ type: "text", text: JSON.stringify(lee) }],
+        stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 } }), { headers: { "content-type": "application/json" } }));
+  const aMeta = () => espia.llamadas.filter((l) => l.url.includes("graph.facebook.com"));
+  try {
+    // En sombra: se lee, pero no sale nada. Tampoco se vuelve prospecto.
+    await recibir(aviso(dueno, "¿Qué hay pendiente?"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    igual(aMeta().length, 0, "en sombra no sale:");
+    // En activo: la respuesta va a su número y a nadie más.
+    await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'activo')`;
+    await recibir(aviso(dueno, "¿Qué hay pendiente?"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    igual(aMeta().length, 1);
+    const cuerpo = JSON.parse(aMeta()[0].cuerpo!);
+    igual([cuerpo.to, cuerpo.text.body], [dueno, "Tienes 1 pendiente en la cola."]);
+    igual((await sql`select count(*)::int as n from crm.contactos where cuenta_id = ${c.id}`)[0].n, 0, "el dueño no se vuelve contacto:");
+    igual((await enCola(c, "whatsapp")).length, 0, "ni deja nada en la cola:");
+    // Otra persona sigue por el guion de siempre.
+    lee = lectura({ ruta: "otro_tema", tema: "DJ" });
+    const t = tel();
+    await recibir(aviso(t, "¿Sigues de DJ?"));
+    sinError(await correr({ agente: "whatsapp", cuenta: c.id }));
+    igual(aMeta().length, 2);
+    assert(JSON.parse(aMeta()[1].cuerpo!).text.body.includes("neto@swells.mx"), "a los demás, el guion");
+    igual((await sql`select count(*)::int as n from crm.contactos where cuenta_id = ${c.id}`)[0].n, 1);
+  } finally { espia.soltar(); Deno.env.delete("WHATSAPP_DUENO"); await soltar(c.id); await sql`select privado.cambiar_modo(${c.slug}, 'whatsapp', 'sombra')`; }
+});

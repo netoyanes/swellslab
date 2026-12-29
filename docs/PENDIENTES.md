@@ -164,6 +164,15 @@ Traído del agente del taller que estaba en `swellsmx`. Migración `202612261200
 - Causa más probable: la app «Swells CRM» está **sin publicar**. Así, Meta solo entrega mensajes de cuentas con un rol en la app.
 - Además hay **cero fichas**: aunque el mensaje llegue, el asistente lo pasa a una persona en vez de contestar.
 
+## Tu WhatsApp como control del portal (etapa 1, 28 dic)
+
+- **Qué hace.** Tu número personal, guardado en el secreto `WHATSAPP_DUENO`, no entra al flujo de ventas. Lo que preguntes se contesta con una foto del portal: cola, conversaciones que te esperan, contactos de 14 días, prospectos, propuestas, proyectos, taller, modos de los agentes y fallas recientes.
+- **Solo lee.** No aprueba, no envía a nadie más y no cambia nada. Si pides una acción, te dice en qué pantalla hacerla.
+- **Excepción a la regla 2, autorizada por ti:** la respuesta la redacta el modelo y sale sin aprobación, pero solo hacia tu propio número. Pide el agente de WhatsApp en activo.
+- **Avisos.** Los avisos del agente de WhatsApp también te llegan al teléfono, si escribiste en las últimas 24 horas. Fuera de esa ventana WhatsApp pide una plantilla aprobada; no está hecha.
+- **Riesgo.** Quien tenga tu WhatsApp ve datos de clientes. Por eso esta etapa no permite acciones.
+- **Falta:** avisos de los demás agentes, aprobar desde WhatsApp (etapa 2), pedir trabajo (etapa 3), plantilla para avisos fuera de ventana, y memoria de la plática (hoy cada pregunta se contesta sola).
+
 ## WhatsApp: decisiones y lo que falta
 
 - **Excepción a la regla 2, autorizada por ti:** con el agente en activo, un texto del guion marcado *Seguro* sale sin fila aprobada. Nada más sale así. Lo que se aprueba es el texto, una vez.

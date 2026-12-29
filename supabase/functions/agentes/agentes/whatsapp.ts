@@ -8,6 +8,7 @@ import { anotar, corrida, type Ctx, type Cuenta, ErrorRestriccion, Permiso } fro
 import { env, hmac, igual, json } from "../_shared/entorno.ts";
 import { whatsapp } from "../adaptadores/whatsapp.ts";
 import { ENTRADAS } from "../entradas.ts";
+import { atenderDueno, avisarDueno, esDueno } from "./dueno.ts";
 import { registrar } from "../registro.ts";
 
 export const PAQUETES = ["zarpe", "corriente", "oleaje", "marea"];
@@ -181,6 +182,7 @@ const avisar = async (ctx: Ctx, titulo: string, cuerpo: string, contacto?: strin
   if (ctx.simulado) return;
   await actividad(ctx.cuenta.id, "whatsapp", titulo, { texto: cuerpo.slice(0, 300) }, { contacto }, "agente");
   await sql`select privado.crm_avisar(${ctx.cuenta.id}, 'whatsapp', ${titulo}, ${cuerpo.slice(0, 200)}, '/admin/cola')`;
+  await avisarDueno(ctx, `${titulo}\n${cuerpo.slice(0, 300)}\nportal.swells.mx/admin/cola`);
 };
 const enVentana = async (ctx: Ctx, conversacion: string) => Boolean((await sql`
   select 1 from crm.conversaciones where id = ${conversacion} and cuenta_id = ${ctx.cuenta.id}
@@ -369,6 +371,8 @@ async function turno(ctx: Ctx) {
   for (const [telefono, grupo] of porPersona) {
     const ids = grupo.map((m) => m.id);
     try {
+      // El dueño no es un prospecto: su número consulta el portal y no entra al flujo de ventas.
+      if (esDueno(telefono)) { const r = await atenderDueno(ctx, telefono, grupo.map((m) => m.texto)); ctx.corrida.detalle["dueno_" + r] = (ctx.corrida.detalle["dueno_" + r] ?? 0) + 1; continue; }
       await atender(ctx, telefono, grupo, guion, precios);
     } catch (e) {
       anotar(ctx, "whatsapp", e);
