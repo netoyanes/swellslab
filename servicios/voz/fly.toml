@@ -1,6 +1,6 @@
-# Sin desplegar. Antes de usarlo: cambia el nombre y revisa la región (qro = Querétaro).
+# Sin desplegar. Antes de usarlo: cambia el nombre y usa una sola máquina: las llamadas en curso viven en su memoria. dfw = Dallas.
 app = "swells-voz"
-primary_region = "qro"
+primary_region = "dfw"
 
 [http_service]
   internal_port = 8080
