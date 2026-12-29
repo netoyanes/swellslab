@@ -1,6 +1,6 @@
 # Asistente de voz: versión mínima (hotel)
 
-Estado: construido en la rama `claude/clever-cerf-khfub9`. La migración ya está aplicada en producción (28 de diciembre de 2026, hora de Mazatlán), con el agente en sombra y sin textos aprobados. Nada desplegado, ninguna llamada real.
+Estado: construido en la rama `claude/clever-cerf-khfub9`. La migración ya está aplicada en producción (28 de diciembre de 2026, hora de Mazatlán), con el agente en sombra. Neto aprobó los 21 textos que se dicen en voz alta. Nada desplegado, ninguna llamada real.
 
 ## Qué hace
 
@@ -32,7 +32,7 @@ No reserva, no cobra, no da tarifas, no transfiere, no marca y no guarda audio.
 
 ## Decisiones conservadoras que tomé (dime si cambio alguna)
 
-- Tu «sí» lo tomé como permiso para construir, **no** como la excepción a la regla 2. Por eso ningún texto nace aprobado. La excepción la das tú al marcar cada texto como seguro y pasar el agente a activo.
+- Tu «sí» lo tomé como permiso para construir, **no** como la excepción a la regla 2. Por eso ningún texto nació aprobado. La excepción la das tú al marcar cada texto como seguro y pasar el agente a activo.
 - El guion de voz vive en la tabla del guion de WhatsApp, con una columna nueva `canal`. El agente de texto solo lee los suyos.
 - Los datos del hotel (horarios, ubicación, estacionamiento, mascotas, desayuno, alberca) vienen apagados. En producción ya tienen los datos que dio Neto; aprobados y encendidos por él el 28 de diciembre de 2026. Si preguntan la ubicación, queda el pendiente de mandarla por escrito.
 - Los textos de «otro tema» dicen el correo. Ningún texto trae un teléfono.
@@ -52,7 +52,7 @@ Sin ellos todo corre en simulado y queda anotado.
 ## Para encenderlo (en este orden, cada paso con tu sí)
 
 1. Aplicar la migración en producción. **Hecho.**
-2. Escribir y aprobar los textos del guion de voz, uno por uno.
+2. Escribir y aprobar los textos del guion de voz. **Hecho** (28 de diciembre de 2026): 15 de la conversación y 6 del hotel. Es la excepción a la regla 2, solo para esos textos.
 3. Crear el número de prueba en Meta y activar ahí las llamadas y el campo `calls` del webhook.
 4. Cuentas de Deepgram y Fly.io; desplegar el servicio de voz y la función `agentes`.
 5. Poner los secretos.
