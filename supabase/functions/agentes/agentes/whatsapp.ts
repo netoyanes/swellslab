@@ -14,7 +14,14 @@ import { registrar } from "../registro.ts";
 export const PAQUETES = ["zarpe", "corriente", "oleaje", "marea"];
 const NOMBRE_PAQUETE: Record<string, string> = { zarpe: "Zarpe", corriente: "Corriente", oleaje: "Oleaje", marea: "Marea" };
 /** Lo que hace falta saber para ofrecer, en el orden en que se pregunta. */
-const CAMPOS = ["nombre", "negocio", "ciudad", "como_vende", "dolor", "para_cuando"];
+const CAMPOS = ["negocio", "nombre", "dolor", "como_vende", "para_cuando", "ciudad"];
+/** Con estos cuatro y un resumen confirmado ya se ofrece. Lo demás se pide cuando la persona dijo que sí. */
+const INDISPENSABLES = ["negocio", "nombre", "dolor", "como_vende"];
+const DESPUES = ["para_cuando", "correo", "ciudad"];
+/** Lo que entra en {canal} y {dolor_corto}: palabras fijas, nunca las de la persona. */
+export const CANAL: Record<string, string> = { whatsapp: "WhatsApp", redes: "redes", tienda: "tienda física", linea: "tu tienda en línea", correo: "correo", telefono: "teléfono", persona: "en persona" };
+export const DOLOR_CORTO: Record<string, string> = { mensajes: "contestar mensajes", cobros: "cobrar", envios: "los envíos", reservas: "las reservas", contenido: "publicar seguido" };
+const OBJECIONES = ["caro", "ya_tengo", "tiempo", "ia", "lo_pienso", "casos", "info", "tiempo_entrega"];
 const DATOS = [...CAMPOS, "giro", "correo", "como_supo", "quien_decide", "objeciones"];
 
 export interface Lectura {
@@ -22,11 +29,19 @@ export interface Lectura {
   molesto: boolean; pide_precio: boolean; pregunta_si_es_ia: boolean;
   paquete: string; tema: string; datos: Record<string, string>;
   /** Pregunta por el evento o quiere apartar. */ quiere_evento?: boolean; /** Cuántos lugares pidió; 0 si no dijo. */ lugares?: number;
+  tipo_negocio?: string; tipo_dolor?: string; objecion?: string; idioma?: string; canales?: string[];
+  /** Respuesta de sí o no a lo último que preguntó el asistente (el resumen o la oferta). */ afirma?: string;
 }
 const ESQUEMA = objeto({
   ruta: { type: "string", enum: ["servicio", "cliente_actual", "otro_tema", "no_claro", "pide_persona"] },
   molesto: { type: "boolean" }, pide_precio: { type: "boolean" }, pregunta_si_es_ia: { type: "boolean" },
-  paquete: { type: "string", enum: [...PAQUETES, "ninguno", "sin_dato"] },
+  paquete: { type: "string", enum: [...PAQUETES, "a_medida", "ninguno", "sin_dato"] },
+  tipo_negocio: { type: "string", enum: ["producto_envio", "producto_mostrador", "servicio", "otro"] },
+  tipo_dolor: { type: "string", enum: [...Object.keys(DOLOR_CORTO), "otro"] },
+  objecion: { type: "string", enum: [...OBJECIONES, "ninguna"] },
+  idioma: { type: "string", enum: ["es", "en", "fr", "otro"] },
+  afirma: { type: "string", enum: ["si", "no", "sin_dato"] },
+  canales: { type: "array", items: { type: "string", enum: Object.keys(CANAL) } },
   tema: T, datos: objeto(Object.fromEntries(DATOS.map((d) => [d, T]))),
   quiere_evento: { type: "boolean" }, lugares: { type: "integer" },
 });
@@ -37,7 +52,17 @@ PAQUETES
 - corriente: no se da abasto contestando, pierde clientes fuera de horario, no sabe qué se vendió.
 - oleaje: nadie lo conoce, sus fotos se ven mal, no tiene tiempo de publicar ni de anunciarse.
 - marea: le pasan dos o más de las anteriores, o pide todo.
-- ninguno: ya dijo qué le duele y no encaja en ninguno. sin_dato: todavía no se sabe.
+- a_medida: pide algo que sí es un sistema pero no está en los paquetes (punto de venta, inventario, nómina).
+- ninguno: ya dijo qué le duele y no encaja en ninguno, o no tiene negocio todavía. sin_dato: todavía no se sabe.
+Entre dos paquetes, el menor. Un servicio con reservas o citas que no se da abasto contestando es corriente.
+
+SEÑALES
+- tipo_negocio: producto_envio (vende producto y lo envía), producto_mostrador (tienda física, restaurante, panadería), servicio (reservas o citas: rentas, tours, hotel, clínica, despacho), otro si no se sabe.
+- tipo_dolor: qué le quita más tiempo: mensajes, cobros, envios, reservas, contenido; otro si no encaja o no lo ha dicho.
+- canales: por dónde vende o le escriben hoy. Lista vacía si no lo ha dicho.
+- objecion (del último mensaje): caro, ya_tengo (ya tiene quién se lo haga), tiempo (no tiene tiempo), ia (no confía en la IA), lo_pienso, casos (pide clientes o ejemplos), info (pide que le manden información), tiempo_entrega (cuánto se tardan); ninguna si no hay.
+- afirma: si el asistente acaba de preguntar algo de sí o no (¿lo entendí bien?, ¿quieres que Neto te prepare una propuesta?), qué contestó la persona: si, no, o sin_dato si no contestó eso.
+- idioma: el del último mensaje de la persona. Si es muy corto o no se distingue, es.
 
 RUTA (del último mensaje de la persona, leído con el resto de la conversación)
 - servicio: le interesa algo de lo que hace Swells Lab, o está contestando una pregunta del asistente sobre su negocio.
@@ -46,6 +71,7 @@ RUTA (del último mensaje de la persona, leído con el resto de la conversación
 - pide_persona: pide hablar con alguien, una llamada, o hace una pregunta que un asistente no debe contestar (contrato, factura, pago, queja).
 - no_claro: saludo solo, emoji, o no se entiende.
 
+"negocio": el nombre del negocio si lo dio («Panadería Lupita»); si solo dio el giro, con posesivo («tu panadería»). "correo": solo si escribió una dirección de correo.
 DATOS: copia solo lo que la persona escribió, en pocas palabras. Si no lo dijo, deja cadena vacía. No deduzcas ni completes.
 "quiere_evento": true si pregunta por el taller o evento de Swells Lab, o quiere apartar o pagar un lugar. "lugares": cuántos lugares pidió, 0 si no lo dijo.
 "tema": si es otro_tema, de qué se trata en máximo ocho palabras; si no, cadena vacía.
@@ -63,6 +89,11 @@ export function reglas(t: string): Lectura {
   if (paquete !== "sin_dato") datos.dolor = limpio(t, 120);
   const base = { molesto: /(molest|harto|p[eé]simo|demanda|profeco)/.test(s), pide_precio: /(precio|cu[aá]nto (cuesta|sale|cobran)|costo)/.test(s),
     pregunta_si_es_ia: /(eres (un )?(bot|robot|persona|humano)|es una ia)/.test(s), paquete, tema: "", datos,
+    tipo_negocio: /(renta|tour|hotel|cl[ií]nica|consultorio|despacho|citas|reserva)/.test(s) ? "servicio" : /(env[ií]o|paqueter|en l[ií]nea)/.test(s) ? "producto_envio" : /(tienda|restaurante|panader|marisquer)/.test(s) ? "producto_mostrador" : "otro",
+    tipo_dolor: /(contestar|mensajes|no me doy abasto)/.test(s) ? "mensajes" : /(cobr|pagos|comprobante)/.test(s) ? "cobros" : /(env[ií]os|gu[ií]as)/.test(s) ? "envios" : /(reserva|citas)/.test(s) ? "reservas" : /(fotos|contenido|publicar|anunci)/.test(s) ? "contenido" : "otro",
+    objecion: /(caro|no tengo presupuesto)/.test(s) ? "caro" : /(lo pienso|luego te aviso)/.test(s) ? "lo_pienso" : "ninguna", idioma: "es",
+    afirma: /^\s*(s[ií]\b|claro|va\b|ok\b|correcto|as[ií] es|exacto|adelante|por favor|de acuerdo)/.test(s) ? "si" : /^\s*(no\b|nel\b|incorrecto)/.test(s) ? "no" : "sin_dato",
+    canales: Object.keys(CANAL).filter((k) => ({ whatsapp: /whats/, redes: /(redes|instagram|facebook)/, tienda: /tienda f[ií]sica|mostrador|local/, linea: /en l[ií]nea|p[aá]gina/, correo: /correo/, telefono: /tel[eé]fono|llamada/, persona: /en persona/ } as Record<string, RegExp>)[k].test(s)),
     quiere_evento: /(taller|apartar|boleto|inscrib)/.test(s),
     lugares: Number(s.match(/\b([1-9])\s*(lugar|lugares|boletos?|personas?)\b/)?.[1] ?? (/\b(un|uno|una)\s+(lugar|boleto)\b/.test(s) ? 1 : /\bdos\s+(lugares|boletos)\b/.test(s) ? 2 : 0)) };
   if (base.quiere_evento) return { ...base, ruta: "servicio" };
@@ -73,21 +104,31 @@ export function reglas(t: string): Lectura {
   return { ...base, ruta: "no_claro" };
 }
 
-export interface Estado { exp: J; paso: string | null; esCliente: boolean; primera: boolean; deAnuncio: boolean; precios: Record<string, string>; minimo: number }
+export interface Estado { exp: J; paso: string | null; esCliente: boolean; primera: boolean; deAnuncio: boolean; precios: Record<string, string>; minimo: number;
+  /** Código con el que llegó: radar, visita, taller… */ origen?: string; /** Plazo de la propuesta que tú fijaste; vacío = no se promete plazo. */ plazo?: string }
 export interface Decision { clave: string | null; exp: J; paso?: string; avisar?: string; espera?: boolean }
 /** Qué texto del guion toca. Función pura: no escribe nada, no llama a nadie. */
 export function decidir(l: Lectura, e: Estado): Decision {
   const exp: J = { ...e.exp };
-  for (const d of DATOS) { const v = limpio(l.datos?.[d]); if (v && !exp[d]) exp[d] = v; }
-  if (PAQUETES.includes(l.paquete) || l.paquete === "ninguno") exp.paquete = l.paquete;
+  // Un dato ya dado no se pisa, salvo cuando la persona está corrigiendo el resumen.
+  const corrige = exp._resumen === "corrige";
+  for (const d of DATOS) { const v = limpio(l.datos?.[d]); if (v && (!exp[d] || (corrige && INDISPENSABLES.includes(d)))) exp[d] = v; }
+  if (exp.correo && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(exp.correo)) delete exp.correo;
+  if (PAQUETES.includes(l.paquete) || l.paquete === "ninguno" || l.paquete === "a_medida") exp.paquete = l.paquete;
+  if (l.tipo_negocio && l.tipo_negocio !== "otro") exp.tipo_negocio = l.tipo_negocio;
+  if (l.tipo_dolor && DOLOR_CORTO[l.tipo_dolor]) exp.tipo_dolor = l.tipo_dolor;
+  const canales = (l.canales ?? []).filter((k) => CANAL[k]);
+  if (canales.length) exp.canal = canales.slice(0, 3).map((k) => CANAL[k]).join(canales.length === 2 ? " y " : ", ");
   const fin = (clave: string, extra: Partial<Decision> = {}): Decision => {
     exp._repite = clave === exp._ultima ? (exp._repite ?? 0) + 1 : 0;
     exp._ultima = clave;
+    exp._n = (exp._n ?? 0) + 1;
     // Tres veces lo mismo es no estar ayudando: mejor una persona.
     if (exp._repite >= 2 && clave !== "persona") return { clave: "persona", exp: { ...exp, _ultima: "persona", _repite: 0 }, espera: true, avisar: "No supe avanzar una conversación de WhatsApp" };
     return { clave, exp, ...extra };
   };
   if (e.esCliente || l.ruta === "cliente_actual") return fin("cliente", { ...(e.esCliente ? { paso: "cliente" } : {}), espera: true, avisar: "Un cliente escribió por WhatsApp" });
+  if (l.idioma && l.idioma !== "es" && !l.molesto) return fin("persona_ingles", { espera: true, avisar: "Escriben en otro idioma por WhatsApp" });
   if (l.ruta === "pide_persona" || l.molesto) return fin("persona", { espera: true, avisar: l.molesto ? "Alguien está molesto en WhatsApp" : "Piden hablar contigo por WhatsApp" });
   const enVenta = e.paso === "llego" || e.paso === "calificado";
   if (l.ruta === "otro_tema" || (l.ruta === "no_claro" && e.paso === "otro_tema")) {
@@ -107,18 +148,63 @@ export function decidir(l: Lectura, e: Estado): Decision {
   // De aquí en adelante: quiere un servicio (o está contestando lo que se le preguntó).
   if (e.paso === "calificado") return fin("persona", { espera: true, avisar: "Un calificado volvió a escribir por WhatsApp" });
   const p = PAQUETES.includes(exp.paquete) ? exp.paquete as string : null;
-  if (l.pide_precio) return fin(p && e.precios[p] ? "precio_con" : "precio_sin", { paso: "llego" });
-  if (l.pregunta_si_es_ia) return fin("es_ia", { paso: "llego" });
-  if (CAMPOS.filter((c) => exp[c]).length >= e.minimo) {
-    if (exp.paquete === "ninguno") return fin("oferta_ninguno", { paso: "llego", espera: true, avisar: "No encaja en ningún paquete: revisa su caso" });
-    if (p && exp._ofrecido !== p) { exp._ofrecido = p; return fin("oferta_" + p, { paso: "llego" }); }
-    if (p) return fin("cierre", { paso: "calificado", avisar: "Nuevo calificado por WhatsApp" });
-    if (!exp.dolor) return fin("pregunta_dolor", { paso: "llego" });
-    return fin("oferta_ninguno", { paso: "llego", espera: true, avisar: "No encaja en ningún paquete: revisa su caso" });
+  if (l.pide_precio) {
+    if (p && e.precios[p]) return fin("precio_con", { paso: "llego" });
+    exp._precio = (exp._precio ?? 0) + 1;
+    // Sin precio cargado se explica una vez; a la segunda lo ve una persona.
+    if (exp._precio > 1) return fin("persona", { paso: "llego", espera: true, avisar: "Piden precio por segunda vez en WhatsApp" });
+    return fin("precio_sin", { paso: "llego" });
   }
-  if (e.primera && p && e.deAnuncio) return fin("saludo_anuncio", { paso: "llego" });
-  if (e.primera && !exp.negocio) return fin("saludo_servicio", { paso: "llego" });
-  return fin("pregunta_" + (CAMPOS.find((c) => !exp[c]) ?? "dolor"), { paso: "llego" });
+  if (l.pregunta_si_es_ia) return fin("es_ia", { paso: "llego" });
+  if (l.objecion && OBJECIONES.includes(l.objecion)) {
+    const vistas: string[] = exp._objeciones ?? [];
+    // La misma objeción dos veces: no se repite el texto, pasa a una persona.
+    if (vistas.includes(l.objecion)) return fin("persona", { paso: "llego", espera: true, avisar: `Repiten la objeción «${l.objecion}» en WhatsApp` });
+    exp._objeciones = [...vistas, l.objecion];
+    return fin("objecion_" + l.objecion, { paso: "llego" });
+  }
+  // 1. Los cuatro datos, de a uno. El primer mensaje lleva el saludo que toca según de dónde llegó.
+  const falta = INDISPENSABLES.find((c) => !exp[c]);
+  if (falta) {
+    if (e.primera && (e.origen === "radar" || e.origen === "visita")) return fin("saludo_radar", { paso: "llego", avisar: "Escribió alguien a quien tú contactaste primero" });
+    if (e.primera && e.origen === "taller") return fin("saludo_taller", { paso: "llego" });
+    if (e.primera && p && e.deAnuncio) return fin("saludo_anuncio", { paso: "llego" });
+    if (e.primera && !exp.negocio) return fin("saludo_servicio", { paso: "llego" });
+    // Si ya dijo qué negocio tiene, el primer mensaje igual se presenta como asistente.
+    if (e.primera && falta === "nombre") return fin("saludo_conocido", { paso: "llego" });
+    // La pregunta de cómo vende reconoce primero lo que le duele.
+    return fin("pregunta_" + falta + (falta === "como_vende" && exp.tipo_dolor ? "_" + exp.tipo_dolor : ""), { paso: "llego" });
+  }
+  // 2. El resumen: se repite lo entendido y se espera el sí antes de ofrecer.
+  if (!exp._ofrecido && exp._resumen !== "ok") {
+    if (exp._resumen === "enviado" && l.afirma === "si") exp._resumen = "ok";
+    else if (exp._resumen === "enviado" && l.afirma === "no") {
+      exp._corrige = (exp._corrige ?? 0) + 1;
+      if (exp._corrige >= 2) return fin("persona", { paso: "llego", espera: true, avisar: "Corrigieron el resumen dos veces en WhatsApp" });
+      exp._resumen = "corrige";
+      return fin("resumen_corrige", { paso: "llego" });
+    } else { exp._resumen = "enviado"; return fin("resumen", { paso: "llego" }); }
+  }
+  // 3. La oferta: un solo paquete. Si no encaja, lo ve una persona.
+  if (!exp._ofrecido) {
+    if (exp.paquete === "a_medida") { exp._ofrecido = "a_medida"; return fin("oferta_a_medida", { paso: "llego", espera: true, avisar: "Piden algo a la medida: revisa su caso" }); }
+    if (!p) return fin("oferta_ninguno", { paso: "llego", espera: true, avisar: "No encaja en ningún paquete: revisa su caso" });
+    exp._ofrecido = p;
+    exp._oferta = p === "corriente" && exp.tipo_negocio === "servicio" ? "oferta_corriente_servicios" : "oferta_" + p;
+    return fin(exp._oferta, { paso: "llego" });
+  }
+  // 4. Después de la oferta: sí, no, o no quedó claro.
+  if (!exp._acepto) {
+    if (l.afirma === "si") exp._acepto = true;
+    else if (l.afirma === "no" && !exp._dijo_no) { exp._dijo_no = true; return fin("oferta_no", { paso: "llego" }); }
+    else return fin("persona", { paso: "llego", espera: true, avisar: l.afirma === "no" ? "Dijeron que no a la oferta dos veces" : "No quedó claro si aceptaron la oferta: sigue tú" });
+  }
+  // 5. Ya dijo que sí: para cuándo, correo y ciudad, cada uno una sola vez. Luego el cierre.
+  const demo = exp._oferta === "oferta_corriente_servicios";
+  const pedidos: string[] = exp._pedidos ?? [];
+  const sig = DESPUES.filter((c) => !(demo && c === "correo")).find((c) => !exp[c] && !pedidos.includes(c));
+  if (sig) { exp._pedidos = [...pedidos, sig]; return fin("pregunta_" + sig, { paso: "llego" }); }
+  return fin(demo ? "cierre_demo" : exp.correo && e.plazo ? "cierre" : "cierre_sin_correo", { paso: "calificado", avisar: "Nuevo calificado por WhatsApp" });
 }
 
 export interface Evento { id: string; clave: string; nombre: string; cuando: string; lugar: string; precio: string; cupo: number; liga_info: string | null; [liga: string]: unknown }
@@ -151,11 +237,19 @@ const codigoNuevo = () => "SW-" + Array.from(crypto.getRandomValues(new Uint8Arr
 /** Pone los datos en el texto del guion. Si falta un dato, quita su hueco sin dejar comas sueltas. */
 export const rellenar = (t: string, v: Record<string, string>) =>
   t.replace(/\{(\w+)\}/g, (_m, k) => limpio(v[k], 300)).replace(/\s+([,.:?])/g, "$1").replace(/,\s*([.:?])/g, "$1").replace(/^[\s,.:]+/, "").replace(/\s{2,}/g, " ").trim();
+export interface Texto { clave: string; texto: string; segura: boolean }
+/** Variantes de un texto: clave, clave_b y clave_c. Solo cuentan las que tienen todos sus huecos llenos; entre esas se alterna. */
+export function elegir(guion: Map<string, Texto>, clave: string, v: Record<string, string>, turno = 0): Texto | null {
+  const todas = [clave, clave + "_b", clave + "_c"].map((k) => guion.get(k)).filter((g): g is Texto => Boolean(g));
+  const llenas = todas.filter((g) => [...g.texto.matchAll(/\{(\w+)\}/g)].every((m) => limpio(v[m[1]])));
+  const de = llenas.length ? llenas : todas.slice(-1);
+  return de.length ? de[turno % de.length] : null;
+}
 /** De dónde viene: el anuncio que manda Meta o el código que trae el mensaje prellenado. */
 export function origenDe(textos: string[], anuncio: J): { origen: string; codigo: string | null; paquete: string | null } {
-  const codigo = textos.join(" ").toLowerCase().match(/\b(ig|fb|evento)-[a-z0-9][a-z0-9-]{1,40}\b/)?.[0] ?? null;
+  const codigo = textos.join(" ").toLowerCase().match(/\b(ig|fb|evento|radar|visita|taller|anuncio|redes|referido)-[a-z0-9][a-z0-9-]{1,40}\b/)?.[0] ?? null;
   const pista = `${codigo ?? ""} ${anuncio?.headline ?? ""} ${anuncio?.body ?? ""}`.toLowerCase();
-  return { origen: anuncio ? "anuncio" : codigo?.startsWith("evento-") ? "evento" : codigo ? "pieza" : "directo",
+  return { origen: anuncio ? "anuncio" : codigo?.startsWith("evento-") ? "evento" : /^(radar|visita|taller|referido)-/.test(codigo ?? "") ? codigo!.split("-")[0] : codigo ? "pieza" : "directo",
     codigo: codigo ?? (anuncio?.source_id ? `anuncio-${String(anuncio.source_id).replace(/[^0-9a-z]/gi, "").slice(0, 30)}` : null),
     paquete: PAQUETES.find((q) => pista.includes(q)) ?? null };
 }
@@ -168,7 +262,7 @@ export const sinSensibles = (t: string) => t
   .replace(/\b(nip|cvv|cvc|contrase[ñn]a|password|clave)\b\s*(es|:)?\s*\S+/gi, (_m, k) => `${k} ${SENSIBLE}`);
 
 const guionDe = async (ctx: Ctx) => new Map((await sql`select clave, texto, segura from crm.whatsapp_guion where cuenta_id = ${ctx.cuenta.id} and activa`)
-  .map((g) => [g.clave as string, g as unknown as { clave: string; texto: string; segura: boolean }]));
+  .map((g) => [g.clave as string, g as unknown as Texto]));
 const preciosDe = async (ctx: Ctx): Promise<Record<string, string>> => Object.fromEntries((await sql`
   select distinct on (bundle) bundle, precio from crm.ofertas where cuenta_id = ${ctx.cuenta.id} and activa and nullif(btrim(precio), '') is not null
   order by bundle, creado_en desc`).map((o) => [o.bundle, o.precio]));
@@ -238,9 +332,10 @@ async function atender(ctx: Ctx, telefono: string, ms: Entrante[], guion: Awaite
               select ${c}, ${v.id}, 'entrante', 'contacto', ${textos[i]}, ${ms[i].mensaje_id}, 'recibido', ${ms[i].recibido_en}, now()
               where not exists (select 1 from crm.mensajes where cuenta_id = ${c} and id_externo = ${ms[i].mensaje_id})`;
   }
-  const salida = (clave: string, vars: Record<string, string> = {}): Salida | null => {
-    const g = guion.get(clave);
-    return g ? { conversacion: v.id, contacto: k.id, telefono, nombre: k.nombre, escribio, clave, texto: rellenar(g.texto, vars), segura: g.segura } : null;
+  const salida = (clave: string, vars: Record<string, string> = {}, turno = 0, respaldo: Record<string, string> = {}): Salida | null => {
+    const g = elegir(guion, clave, vars, turno);
+    if (g) vars = { ...respaldo, ...Object.fromEntries(Object.entries(vars).filter(([, x]) => x)) };
+    return g ? { conversacion: v.id, contacto: k.id, telefono, nombre: k.nombre, escribio, clave: g.clave, texto: rellenar(g.texto, vars), segura: g.segura } : null;
   };
 
   if (yaSuprimido || k.baja_en) { cuenta("suprimidos"); return; }   // pidió que no se le escriba: no se le contesta
@@ -316,7 +411,8 @@ async function atender(ctx: Ctx, telefono: string, ms: Entrante[], guion: Awaite
     if (s) cuenta(await contestar(ctx, s)); else anotar(ctx, "guion", `falta el texto «${p.clave}» en el guion`);
     return;
   }
-  const d = decidir(l, { exp, paso: k.paso, esCliente: Boolean(k.client_id) || k.paso === "cliente", primera, deAnuncio: o.origen !== "directo", precios, minimo: Number(ctx.topes.datos_para_ofrecer ?? 4) });
+  const d = decidir(l, { exp, paso: k.paso, esCliente: Boolean(k.client_id) || k.paso === "cliente", primera, deAnuncio: ["anuncio", "pieza"].includes(o.origen), precios, minimo: 4,
+    origen: o.origen, plazo: limpio(ctx.topes.plazo_propuesta, 60) });
   exp = d.exp;
   const paso = d.paso ?? k.paso;
   const nombre = exp.nombre && (k.nombre === perfil || k.nombre.startsWith("WhatsApp ")) ? exp.nombre : k.nombre;
@@ -335,7 +431,9 @@ async function atender(ctx: Ctx, telefono: string, ms: Entrante[], guion: Awaite
   cuenta("ruta_" + l.ruta);
   if (!d.clave) return;
   const paquete = PAQUETES.includes(exp.paquete) ? exp.paquete as string : "";
-  const s = salida(d.clave, { nombre: exp.nombre ?? "", negocio: exp.negocio || "tu negocio", paquete: NOMBRE_PAQUETE[paquete] ?? "nuestros servicios", precio: precios[paquete] ?? "" });
+  const s = salida(d.clave, { nombre: exp.nombre ?? "", negocio: exp.negocio ?? "", paquete: NOMBRE_PAQUETE[paquete] ?? "", precio: precios[paquete] ?? "",
+    canal: exp.canal ?? "", dolor_corto: DOLOR_CORTO[exp.tipo_dolor] ?? "", plazo: limpio(ctx.topes.plazo_propuesta, 60) },
+    Number(exp._n ?? 0), { negocio: "tu negocio", paquete: "nuestros servicios", canal: "otros medios" });
   if (!s) { anotar(ctx, "guion", `falta el texto «${d.clave}» en el guion`); return; }
   cuenta(await contestar(ctx, s));
 }

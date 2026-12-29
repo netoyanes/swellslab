@@ -164,6 +164,14 @@ Traído del agente del taller que estaba en `swellsmx`. Migración `202612261200
 - Causa más probable: la app «Swells CRM» está **sin publicar**. Así, Meta solo entrega mensajes de cuentas con un rol en la app.
 - Además hay **cero fichas**: aunque el mensaje llegue, el asistente lo pasa a una persona en vez de contestar.
 
+## Ficha de ventas en el agente de WhatsApp (29 dic) — construida, SIN cargar
+
+- **Qué es.** El guion nuevo de la ficha de ventas: negocio → nombre → qué le duele → cómo vende → resumen confirmado → oferta → para cuándo, correo y ciudad → cierre. Ocho objeciones con respuesta fija. Corriente en versión servicios. Variantes de un mismo texto (`clave`, `clave_b`, `clave_c`).
+- **Dónde.** Código en `agentes/whatsapp.ts`; textos en la migración `20261229100000_whatsapp_ficha_ventas.sql` (63 textos; cambia 23 que ya existen). No se aplicó ni se desplegó: espera tu visto bueno, porque el agente está en activo y los textos saldrían a personas reales.
+- **Plazo de la propuesta.** Sale de `topes.plazo_propuesta` del agente. Vacío = el cierre no promete plazo ni correo (`cierre_sin_correo`).
+- **Decisiones tomadas por mí, a revisar:** `saludo_conocido` y `resumen_b` no vienen en la ficha, los escribí con frases de la ficha; si después de la oferta no queda claro que aceptó, pasa a ti en vez de cerrar; la demostración no pide correo; `persona_ingles` va a la cola (no sale solo); el tope `datos_para_ofrecer` ya no se usa.
+- **No construido:** `seguimiento_1` y `seguimiento_2` (quedan cargados e inactivos: hoy el agente solo contesta, no escribe por su cuenta); cruce con los prospectos del radar por teléfono; liga con código en los correos del radar.
+
 ## Tu WhatsApp como control del portal (etapa 1, 28 dic)
 
 - **Qué hace.** Tu número personal, guardado en el secreto `WHATSAPP_DUENO`, no entra al flujo de ventas. Lo que preguntes se contesta con una foto del portal: cola, conversaciones que te esperan, contactos de 14 días, prospectos, propuestas, proyectos, taller, modos de los agentes y fallas recientes.

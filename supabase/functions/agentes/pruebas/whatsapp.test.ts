@@ -1,5 +1,5 @@
 import { assert, como, correr, cuentaNueva, decidir as decidirCola, enCola, espiarFetch, igual, prueba, simular, sinError, sql } from "./ayuda.ts";
-import { decidir, type Estado, type Lectura, origenDe, recibir, reglas, rellenar, sinSensibles } from "../agentes/whatsapp.ts";
+import { decidir, elegir, type Estado, type Lectura, origenDe, recibir, reglas, rellenar, sinSensibles } from "../agentes/whatsapp.ts";
 import { ENTRADAS } from "../entradas.ts";
 import { hmac } from "../_shared/entorno.ts";
 
@@ -30,18 +30,75 @@ prueba("whatsapp: la corrida simulada termina sin error y deja en la cola cómo 
   igual((await sql`select count(*)::int as n from crm.contactos where cuenta_id = ${c.id}`)[0].n, 0, "en simulado no se crean personas:");
 });
 
-prueba("whatsapp: el guion decide — pregunta de a una, ofrece con cuatro datos, cierra y califica", () => {
+prueba("whatsapp: el guion escucha — cuatro datos de a uno, resumen confirmado, oferta, y cierra cuando dicen que sí", () => {
+  const paso = (d: { exp: Record<string, unknown> }, x: Partial<Lectura>, e: Partial<Estado> = {}) => decidir(lectura(x), estado({ exp: d.exp, paso: "llego", plazo: "un máximo de 2 días hábiles", ...e }));
   let d = decidir(lectura({ datos: {} }), estado({ primera: true }));
   igual(d.clave, "saludo_servicio");
-  d = decidir(lectura({ datos: { negocio: "Mariscos El Faro" } }), estado({ exp: d.exp, paso: "llego" }));
+  d = paso(d, { datos: { negocio: "Mariscos El Faro" } });
   igual(d.clave, "pregunta_nombre");
-  d = decidir(lectura({ datos: { nombre: "Laura", ciudad: "Mazatlán" } }), estado({ exp: d.exp, paso: "llego" }));
-  igual(d.clave, "pregunta_como_vende");
-  d = decidir(lectura({ paquete: "corriente", datos: { como_vende: "WhatsApp", dolor: "no me doy abasto" } }), estado({ exp: d.exp, paso: "llego" }));
+  d = paso(d, { datos: { nombre: "Laura", ciudad: "Mazatlán" } });
+  igual(d.clave, "pregunta_dolor", "la ciudad ya no se pide antes de ofrecer:");
+  d = paso(d, { paquete: "corriente", tipo_dolor: "mensajes", datos: { dolor: "no me doy abasto" } });
+  igual(d.clave, "pregunta_como_vende_mensajes", "la pregunta reconoce lo que le duele:");
+  d = paso(d, { canales: ["whatsapp", "redes"], datos: { como_vende: "WhatsApp e Instagram" } });
+  igual([d.clave, d.exp.canal], ["resumen", "WhatsApp y redes"], "con los cuatro datos va el resumen, no la oferta:");
+  // Corrige una vez: se vuelve a resumir con el dato nuevo. A la segunda corrección pasa a una persona.
+  let c = paso(d, { afirma: "no" });
+  igual(c.clave, "resumen_corrige");
+  c = paso(c, { datos: { negocio: "Mariscos La Puntilla" } });
+  igual([c.clave, c.exp.negocio], ["resumen", "Mariscos La Puntilla"]);
+  igual(paso(c, { afirma: "no" }).clave, "persona");
+  d = paso(d, { afirma: "si" });
   igual(d.clave, "oferta_corriente");
-  d = decidir(lectura({ ruta: "no_claro" }), estado({ exp: d.exp, paso: "llego" }));
+  igual(paso(d, {}).espera, true, "si no queda claro que aceptó, sigue una persona:");
+  let no = paso(d, { afirma: "no" });
+  igual(no.clave, "oferta_no");
+  igual(paso(no, { afirma: "no" }).clave, "persona");
+  d = paso(d, { afirma: "si" });
+  igual(d.clave, "pregunta_para_cuando");
+  d = paso(d, { datos: { para_cuando: "febrero" } });
+  igual(d.clave, "pregunta_correo", "la ciudad ya la dio; falta el correo:");
+  const sin = paso(d, { datos: { correo: "no tengo" } });
+  igual([sin.clave, sin.paso], ["cierre_sin_correo", "calificado"], "el correo se pide una sola vez:");
+  igual(paso(d, { datos: { correo: "laura@elfaro.mx" } }, { plazo: "" }).clave, "cierre_sin_correo", "sin plazo fijado no se promete plazo:");
+  d = paso(d, { datos: { correo: "laura@elfaro.mx" } });
   igual([d.clave, d.paso, Boolean(d.avisar)], ["cierre", "calificado", true]);
   igual(decidir(lectura(), estado({ exp: d.exp, paso: "calificado" })).espera, true, "después del cierre sigue una persona:");
+  return Promise.resolve();
+});
+
+prueba("whatsapp: servicios, objeciones, otro idioma, quien llega del radar y las variantes de un texto", () => {
+  const listo = { negocio: "Tours Bahía", nombre: "Raúl", dolor: "contestar de noche", como_vende: "WhatsApp", _resumen: "ok", paquete: "corriente", tipo_negocio: "servicio" };
+  let d = decidir(lectura(), estado({ exp: listo, paso: "llego" }));
+  igual(d.clave, "oferta_corriente_servicios", "a un servicio con reservas se le ofrece la versión de servicios:");
+  d = decidir(lectura({ afirma: "si" }), estado({ exp: d.exp, paso: "llego" }));
+  igual(d.clave, "pregunta_para_cuando");
+  d = decidir(lectura({ datos: { para_cuando: "ya", ciudad: "Mazatlán" } }), estado({ exp: d.exp, paso: "llego" }));
+  igual([d.clave, d.paso], ["cierre_demo", "calificado"], "la demostración no pide correo:");
+  igual(decidir(lectura(), estado({ exp: { ...listo, paquete: "a_medida" }, paso: "llego" })).clave, "oferta_a_medida");
+  igual(decidir(lectura(), estado({ exp: { ...listo, paquete: "sin_dato" }, paso: "llego" })).clave, "oferta_ninguno");
+  // Una objeción se contesta una vez; si la repite, pasa a una persona.
+  let o = decidir(lectura({ objecion: "caro" }), estado({ exp: listo, paso: "llego" }));
+  igual(o.clave, "objecion_caro");
+  igual(decidir(lectura({ objecion: "lo_pienso" }), estado({ exp: o.exp, paso: "llego" })).clave, "objecion_lo_pienso");
+  o = decidir(lectura({ objecion: "caro" }), estado({ exp: o.exp, paso: "llego" }));
+  igual([o.clave, o.espera], ["persona", true]);
+  // El precio sin cifra se explica una vez.
+  let p = decidir(lectura({ pide_precio: true }), estado({ paso: "llego" }));
+  igual(p.clave, "precio_sin");
+  igual(decidir(lectura({ pide_precio: true }), estado({ exp: p.exp, paso: "llego" })).clave, "persona");
+  const en = decidir(lectura({ idioma: "en" }), estado({ primera: true }));
+  igual([en.clave, en.espera], ["persona_ingles", true]);
+  const r = decidir(lectura(), estado({ primera: true, origen: "radar" }));
+  igual([r.clave, Boolean(r.avisar)], ["saludo_radar", true], "a quien tú contactaste primero se te avisa de inmediato:");
+  igual(decidir(lectura(), estado({ primera: true, origen: "taller" })).clave, "saludo_taller");
+  igual(decidir(lectura({ datos: { negocio: "tu panadería" } }), estado({ primera: true })).clave, "saludo_conocido", "aunque ya diga su negocio, el primer mensaje se presenta:");
+  igual(origenDe(["Hola, vengo por radar-mzt4rent"], null).origen, "radar");
+  // Variantes: solo cuentan las que tienen sus huecos llenos; entre esas se alterna.
+  const g = new Map([["q", "Gracias, {nombre}. ¿Qué vendes?"], ["q_b", "Cuéntame de {negocio}."], ["q_c", "¿Qué vendes?"]].map(([clave, texto]) => [clave, { clave, texto, segura: true }]));
+  igual(elegir(g, "q", {}, 0)!.clave, "q_c", "sin datos sale la que no tiene huecos:");
+  igual([0, 1, 2].map((n) => elegir(g, "q", { nombre: "Ana" }, n)!.clave), ["q", "q_c", "q"]);
+  igual(elegir(g, "no_existe", {}, 0), null);
   return Promise.resolve();
 });
 
@@ -57,6 +114,7 @@ prueba("whatsapp: otro tema va al correo, no se insiste, y el precio nunca lo in
   igual(decidir(lectura(), estado({ esCliente: true })).clave, "cliente");
   // Tres veces la misma pregunta: mejor una persona.
   let e = decidir(lectura(), estado({ paso: "llego", exp: { negocio: "x" } }));
+  igual(e.clave, "pregunta_nombre");
   e = decidir(lectura(), estado({ paso: "llego", exp: e.exp }));
   igual(decidir(lectura(), estado({ paso: "llego", exp: e.exp })).clave, "persona");
   igual(rellenar("Listo, {nombre}. Propuesta para {negocio}.", { negocio: "El Faro" }), "Listo. Propuesta para El Faro.");
