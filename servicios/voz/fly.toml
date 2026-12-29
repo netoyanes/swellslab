@@ -1,6 +1,9 @@
-# Sin desplegar. Antes de usarlo: cambia el nombre y usa una sola máquina: las llamadas en curso viven en su memoria. dfw = Dallas.
-app = "swells-voz"
+# App de Fly.io del servicio de voz. Una sola máquina: las llamadas en curso viven en su memoria. dfw = Dallas.
+app = "swellslab"
 primary_region = "dfw"
+
+[build]
+  dockerfile = "Dockerfile"
 
 [http_service]
   internal_port = 8080
@@ -8,6 +11,13 @@ primary_region = "dfw"
   auto_stop_machines = "off"     # una llamada no espera a que la máquina despierte
   auto_start_machines = true
   min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/salud"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "30s"
 
 [[vm]]
   size = "shared-cpu-1x"
