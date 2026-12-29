@@ -90,6 +90,8 @@ class Llamada:
             async def process_frame(self, frame: Frame, direction: FrameDirection):
                 await super().process_frame(frame, direction)
                 if isinstance(frame, InterimTranscriptionFrame):
+                    if frame.text.strip():
+                        yo.turnos.sigue_hablando()
                     return
                 if isinstance(frame, TranscriptionFrame):
                     yo.turnos.oyo(frame.text)
@@ -103,7 +105,7 @@ class Llamada:
         try:
             transporte = SmallWebRTCTransport(webrtc_connection=self.conexion,
                                               params=TransportParams(audio_in_enabled=True, audio_out_enabled=True))
-            oido = DeepgramSTTService(api_key=DEEPGRAM, settings=DeepgramSTTService.Settings(model="nova-3-general", language=IDIOMA, interim_results=False,
+            oido = DeepgramSTTService(api_key=DEEPGRAM, settings=DeepgramSTTService.Settings(model="nova-3-general", language=IDIOMA, interim_results=True,
                                                                                               smart_format=True, punctuate=True))
             boca = DeepgramTTSService(api_key=DEEPGRAM, settings=DeepgramTTSService.Settings(voice=VOZ))
             puente = Puente()

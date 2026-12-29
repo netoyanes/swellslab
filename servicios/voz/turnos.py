@@ -36,6 +36,11 @@ class Turnos:
         self._oido.append(texto.strip())
         self._rearmar()
 
+    def sigue_hablando(self):
+        """La persona está a media frase: no se le contesta todavía."""
+        if self._oido and not self._colgado and not self._por_colgar:
+            self._rearmar()
+
     def asistente_habla(self, habla: bool):
         self._habla = habla
         if habla:

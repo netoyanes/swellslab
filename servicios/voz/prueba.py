@@ -112,7 +112,11 @@ class TurnosPrueba(unittest.IsolatedAsyncioTestCase):
         t = self.armar([(["Saludo."], False), (["¿Para qué fechas?"], False), (["¿En qué te ayudo?"], False)])
         await t.empezar()
         t.oyo("Hola.")
-        await asyncio.sleep(0.09)
+        await asyncio.sleep(0.07)
+        self.assertEqual(len(self.c.turnos), 1)
+        for _ in range(4):   # sigue a media frase: no se le interrumpe, tarde lo que tarde
+            await asyncio.sleep(0.05)
+            t.sigue_hablando()
         self.assertEqual(len(self.c.turnos), 1)
         t.oyo("Quiero reservar.")
         await asyncio.sleep(0.12)
