@@ -1,6 +1,6 @@
-# App de Fly.io del servicio de voz. Una sola máquina: las llamadas en curso viven en su memoria. lax = Los Ángeles (Dallas ya no acepta máquinas nuevas).
+# App de Fly.io del servicio de voz. Una sola máquina: las llamadas en curso viven en su memoria. sjc = San José, California (Dallas y Los Ángeles ya no aceptan máquinas nuevas).
 app = "swellslab"
-primary_region = "lax"
+primary_region = "sjc"
 
 [build]
   dockerfile = "Dockerfile"
