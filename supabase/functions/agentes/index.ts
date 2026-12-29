@@ -2,6 +2,7 @@
 //   POST /agentes/correr          interna (x-interno): la llaman el reloj de la base y la cola al aprobar.
 //   POST /agentes/webhook-correo  pública, con firma del proveedor de correo.
 //   GET|POST /agentes/webhook-whatsapp  pública: verificación de Meta (GET) y mensajes con firma (POST).
+//   POST /agentes/voz/turno y /agentes/voz/fin  solo el servicio de voz, con su secreto.
 //   GET|POST /agentes/baja?t=…    pública: baja de un clic.
 //   GET  /agentes/salud           sin secretos: qué conectores están listos y cuáles simulados.
 import { esInterno } from "./_shared/bd.ts";
@@ -13,6 +14,7 @@ const CONECTORES: Record<string, string[]> = {
   claude: ["ANTHROPIC_API_KEY"], google_places: ["GOOGLE_PLACES_API_KEY"], correo: ["RESEND_API_KEY", "RESEND_WEBHOOK_SECRETO"],
   imagenes: ["IMAGENES_PROVEEDOR"], linkedin: ["LINKEDIN_TOKEN", "LINKEDIN_PERSONA"], meta_anuncios: ["META_ADS_TOKEN", "META_ADS_CUENTA"],
   whatsapp: ["WHATSAPP_TOKEN", "WHATSAPP_NUMERO_ID", "WHATSAPP_VERIFY_TOKEN", "META_APP_SECRET"],
+  voz: ["VOZ_SERVICIO_URL", "VOZ_SECRETO", "META_APP_SECRET"],
 };
 
 Deno.serve(async (req) => {
