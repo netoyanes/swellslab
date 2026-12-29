@@ -1,6 +1,6 @@
 # Asistente de voz: versión mínima (hotel)
 
-Estado: construido en la rama `claude/clever-cerf-khfub9`. Nada aplicado en producción, nada desplegado, ninguna llamada real.
+Estado: construido en la rama `claude/clever-cerf-khfub9`. La migración ya está aplicada en producción (28 de diciembre de 2026, hora de Mazatlán), con el agente en sombra y sin textos aprobados. Nada desplegado, ninguna llamada real.
 
 ## Qué hace
 
@@ -34,7 +34,7 @@ No reserva, no cobra, no da tarifas, no transfiere, no marca y no guarda audio.
 
 - Tu «sí» lo tomé como permiso para construir, **no** como la excepción a la regla 2. Por eso ningún texto nace aprobado. La excepción la das tú al marcar cada texto como seguro y pasar el agente a activo.
 - El guion de voz vive en la tabla del guion de WhatsApp, con una columna nueva `canal`. El agente de texto solo lee los suyos.
-- Los datos del hotel (horarios, ubicación, estacionamiento, mascotas, desayuno, alberca) vienen apagados y con texto de relleno. No inventé ninguno.
+- Los datos del hotel (horarios, ubicación, estacionamiento, mascotas, desayuno, alberca) vienen apagados. En producción tienen textos de prueba **inventados**: hay que cambiarlos por los reales antes de aprobarlos y encenderlos.
 - Los textos de «otro tema» dicen el correo. Ningún texto trae un teléfono.
 - No se graba. El texto de la llamada sí se guarda, en `crm.voz_llamadas`, sin datos sensibles (pasa por el mismo filtro que WhatsApp).
 - Una llamada no abre la ventana de 24 horas de mensajes (no pude confirmarlo con Meta; tomé lo más estricto).
@@ -51,7 +51,7 @@ Sin ellos todo corre en simulado y queda anotado.
 
 ## Para encenderlo (en este orden, cada paso con tu sí)
 
-1. Aplicar la migración en producción.
+1. Aplicar la migración en producción. **Hecho.**
 2. Escribir y aprobar los textos del guion de voz, uno por uno.
 3. Crear el número de prueba en Meta y activar ahí las llamadas y el campo `calls` del webhook.
 4. Cuentas de Deepgram y Fly.io; desplegar el servicio de voz y la función `agentes`.
