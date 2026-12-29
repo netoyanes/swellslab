@@ -268,6 +268,12 @@ prueba("voz · caída del servicio de voz: la llamada no queda en silencio; se r
     const s = await servicio("/voz/turno", { llamada: tercera, texto: "Hola" });
     igual([s.decir, s.colgar], [["Gracias por llamar a Perla Escondida. Hasta luego."], true]);
     assert((await fila(tercera)).pendientes.some((p: string) => p.includes("error del asistente")), "queda el pendiente");
+    // La voz muere ya contestada: el servicio avisa, se cierra y queda el mensaje propuesto aunque nadie haya hablado.
+    claudeRoto = false;
+    const cuarta = llamadaId(), cola = (await pendientes(c)).length;
+    await entra(cuarta, tel());
+    igual((await servicio("/voz/fin", { llamada: cuarta, motivo: "error" })).status, 200);
+    igual([(await fila(cuarta)).estado, (await pendientes(c)).length], ["terminada", cola + 1]);
   } finally { await soltar(c.id); }
 });
 

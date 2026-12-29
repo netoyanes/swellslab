@@ -40,4 +40,10 @@ python -m unittest prueba
 - Una llamada real de WhatsApp. Falta el número de prueba de Meta y la llave de Deepgram.
 - La imagen de Docker y el despliegue en Fly.io. `fly.toml` es un borrador.
 - Que el audio pase desde Fly.io sin abrir puertos UDP de entrada. Debería, porque Meta publica sus direcciones y este servicio es quien inicia; hay que comprobarlo en la primera llamada.
-- Calidad de la voz, del oído con ruido, y el tiempo de respuesta.
+- La conexión continua (WebSocket) con Deepgram: el entorno donde se construyó no la permite. La llamada local completa se probó con las mismas voces y el mismo oído, pero por petición normal.
+- El tiempo de respuesta en una llamada real.
+
+## Lo que se midió (29 de diciembre de 2026)
+
+- Voz: primer audio de una frase corta en 0.19 a 0.24 segundos, por petición normal.
+- Oído: 8 frases de prueba dichas por voces sintéticas, limpias y con ruido parejo. Un error de sentido en 16 («labrador» por «narrador», con ruido). «Osuna» lo escribe «Ozuna». Con personas reales y ruido de calle será peor.

@@ -18,9 +18,9 @@ from pydantic import BaseModel
 from cerebro import Cerebro
 from turnos import Turnos
 
-# Los registros de Pipecat en detalle incluyen lo que se oye y lo que se dice: aquí solo se dejan avisos y errores.
+# Los registros de Pipecat en detalle incluyen lo que se oye y lo que se dice: también algunos avisos, por eso aquí solo se dejan errores.
 logger.remove()
-logger.add(sys.stderr, level=os.getenv("VOZ_REGISTRO", "WARNING"))
+logger.add(sys.stderr, level=os.getenv("VOZ_REGISTRO", "ERROR"))
 
 SECRETO = os.getenv("VOZ_SECRETO", "")
 AGENTES = os.getenv("AGENTES_URL", "")
@@ -70,12 +70,12 @@ class Llamada:
         return solo_sha256(respuesta)
 
     async def _correr(self):
-        from pipecat.audio.vad.silero import SileroVADAnalyzer
         from pipecat.frames.frames import (BotStartedSpeakingFrame, BotStoppedSpeakingFrame, EndFrame, Frame, InterimTranscriptionFrame,
                                            TranscriptionFrame, TTSSpeakFrame)
         from pipecat.pipeline.pipeline import Pipeline
         from pipecat.pipeline.runner import PipelineRunner
         from pipecat.pipeline.task import PipelineParams, PipelineTask
+        from pipecat.pipeline.worker import ProcessorUnusablePolicy
         from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
         from pipecat.services.deepgram.stt import DeepgramSTTService
         from pipecat.services.deepgram.tts import DeepgramTTSService
@@ -102,12 +102,15 @@ class Llamada:
 
         try:
             transporte = SmallWebRTCTransport(webrtc_connection=self.conexion,
-                                              params=TransportParams(audio_in_enabled=True, audio_out_enabled=True, vad_analyzer=SileroVADAnalyzer()))
-            oido = DeepgramSTTService(api_key=DEEPGRAM, settings=DeepgramSTTService.Settings(model="nova-3-general", language=IDIOMA, interim_results=False))
+                                              params=TransportParams(audio_in_enabled=True, audio_out_enabled=True))
+            oido = DeepgramSTTService(api_key=DEEPGRAM, settings=DeepgramSTTService.Settings(model="nova-3-general", language=IDIOMA, interim_results=False,
+                                                                                              smart_format=True, punctuate=True))
             boca = DeepgramTTSService(api_key=DEEPGRAM, settings=DeepgramTTSService.Settings(voice=VOZ))
             puente = Puente()
             self.tarea = PipelineTask(Pipeline([transporte.input(), oido, puente, boca, transporte.output()]),
-                                      params=PipelineParams(allow_interruptions=False))
+                                      params=PipelineParams(allow_interruptions=False),
+                                      # Si el oído o la voz dejan de servir, la llamada no se queda en silencio: se corta y `agentes` lo anota.
+                                      processor_unusable_policy=ProcessorUnusablePolicy.CANCEL)
 
             async def decir(texto: str):
                 await self.tarea.queue_frame(TTSSpeakFrame(texto))

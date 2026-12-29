@@ -108,6 +108,19 @@ class TurnosPrueba(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(0.15)
         self.assertEqual(len(self.c.turnos), 3, "después de colgar no se pregunta nada")
 
+    async def test_un_saludo_suelto_espera_el_resto_de_la_frase(self):
+        t = self.armar([(["Saludo."], False), (["¿Para qué fechas?"], False), (["¿En qué te ayudo?"], False)])
+        await t.empezar()
+        t.oyo("Hola.")
+        await asyncio.sleep(0.09)
+        self.assertEqual(len(self.c.turnos), 1)
+        t.oyo("Quiero reservar.")
+        await asyncio.sleep(0.12)
+        self.assertEqual(self.c.turnos[-1], ("Hola. Quiero reservar.", False))
+        t.oyo("Buenas tardes")
+        await asyncio.sleep(0.25)
+        self.assertEqual(self.c.turnos[-1], ("Buenas tardes", False), "si solo saluda, también se le contesta")
+
     async def test_sin_saludo_aprobado_cuelga_sin_decir_nada(self):
         t = self.armar([([], True)])
         await t.empezar()

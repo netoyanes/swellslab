@@ -3,7 +3,12 @@
 No depende de Pipecat para poder probarse sola. `decir` y `colgar` son funciones que pone quien la usa.
 """
 import asyncio
+import re
 from typing import Awaitable, Callable
+
+
+# Un saludo suelto casi siempre es el principio de una frase: se le da más tiempo antes de contestar.
+SALUDO = re.compile(r"^\W*(hola|bueno|buenas?|buen d[ií]a|buenos d[ií]as|buenas (tardes|noches)|oye|disculpe|perd[oó]n|este)([\s,.]+(hola|bueno|buen d[ií]a|buenos d[ií]as|buenas (tardes|noches)))?\W*$", re.I)
 
 
 class Turnos:
@@ -46,7 +51,7 @@ class Turnos:
         self._reloj = asyncio.create_task(self._esperar())
 
     async def _esperar(self):
-        await asyncio.sleep(self._pausa)
+        await asyncio.sleep(self._pausa * (3 if SALUDO.match(" ".join(self._oido)) else 1))
         if self._habla or self._ocupado or self._colgado or not self._oido:
             return   # se vuelve a armar cuando el asistente termine de hablar o llegue más texto
         texto, self._oido = " ".join(self._oido), []

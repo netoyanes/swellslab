@@ -291,6 +291,11 @@ export async function cerrarLlamada(cuenta: Cuenta, llamadaId: string, o: { segu
     where cuenta_id = ${cuenta.id} and llamada_id = ${llamadaId} and estado = 'en_curso' returning *` as unknown as (Fila & { segundos: number })[];
   if (!f) return;
   const ctx = await abrirCorrida(cuenta, "voz", "llamada", f.corrida_id);
+  // Se cortó por una falla nuestra: aunque no se haya dicho nada, te queda en la cola con un mensaje propuesto.
+  if (["error", "sin_texto"].includes(o.motivo ?? "")) {
+    f.pendientes = [...(f.pendientes ?? []), "La llamada se cortó por una falla del servicio de voz"];
+    await sql`update crm.voz_llamadas set pendientes = ${sql.json(f.pendientes)} where id = ${f.id}`;
+  }
   const exp = visibles(f.expediente), dijo = (f.turnos ?? []).filter((t) => t.de === "persona").length;
   const datos = Object.entries(exp).map(([k, v]) => `${k}: ${v}`).join("; ");
   const resumen = [`Llamada de ${Math.max(1, Math.round(f.segundos / 60))} min, ${dijo} ${dijo === 1 ? "turno" : "turnos"} de la persona.`,
